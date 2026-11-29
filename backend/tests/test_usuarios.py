@@ -1,3 +1,15 @@
+<<<<<<< HEAD
+import datetime
+from unittest.mock import Mock, patch
+
+from django.http import HttpResponse
+from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.contrib.sessions.middleware import SessionMiddleware
+
+from config.views import inicio
+from apps.usuarios.models import Usuario
+from apps.usuarios.views import LoginView, LogoutView, PerfilView, RegisterView
+=======
 
 import datetime
 from unittest.mock import Mock, patch
@@ -21,6 +33,7 @@ from apps.usuarios.views import (
     PerfilView,
     RegisterView,
 )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
 
 def add_session(request):
@@ -30,6 +43,12 @@ def add_session(request):
     return request
 
 
+<<<<<<< HEAD
+@override_settings(SESSION_ENGINE="django.contrib.sessions.backends.signed_cookies")
+class TestLogoutView(SimpleTestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+=======
 @override_settings(
     SESSION_ENGINE="django.contrib.sessions.backends.signed_cookies"
 )
@@ -38,6 +57,7 @@ class TestLoginView(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
         cache.clear()
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
     @patch("apps.usuarios.views.render")
     def test_login_get_muestra_formulario(self, mock_render):
@@ -48,16 +68,24 @@ class TestLoginView(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         mock_render.assert_called_once()
+<<<<<<< HEAD
+        render_request, template_name = mock_render.call_args.args
+=======
 
         render_request, template_name = mock_render.call_args.args
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         self.assertIs(render_request._request, request)
         self.assertEqual(template_name, "login.html")
 
     def test_login_get_con_sesion_de_usuario_redirige_al_index(self):
         request = add_session(self.factory.get("/usuarios/login/"))
         request.session["usuario_id"] = 10
+<<<<<<< HEAD
+        request.session["usuario_rol"] = 2
+=======
         request.session["usuario_rol"] = ROL_USUARIO
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
         response = LoginView.as_view()(request)
 
@@ -65,6 +93,11 @@ class TestLoginView(SimpleTestCase):
         self.assertEqual(response.url, "/")
 
     def test_login_redirige_admin_y_tecnico_a_sus_paneles(self):
+<<<<<<< HEAD
+        for rol, url in ((1, "/admin-home/"), (3, "/tecnico/")):
+            with self.subTest(rol=rol):
+                request = add_session(self.factory.get("/usuarios/login/"))
+=======
         for rol, url in (
             (ROL_ADMINISTRADOR, "/admin-home/"),
             (ROL_TECNICO, "/tecnico/"),
@@ -73,6 +106,7 @@ class TestLoginView(SimpleTestCase):
                 request = add_session(
                     self.factory.get("/usuarios/login/")
                 )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
                 request.session["usuario_id"] = 10
                 request.session["usuario_rol"] = rol
 
@@ -90,8 +124,12 @@ class TestLoginView(SimpleTestCase):
     ):
         request = add_session(self.factory.get("/"))
         request.session["usuario_id"] = 10
+<<<<<<< HEAD
+        request.session["usuario_rol"] = 2
+=======
         request.session["usuario_rol"] = ROL_USUARIO
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_render.return_value = HttpResponse(status=200)
 
         response = inicio(request)
@@ -108,10 +146,14 @@ class TestLoginView(SimpleTestCase):
         request = add_session(
             self.factory.post(
                 "/usuarios/login/",
+<<<<<<< HEAD
+                data={"email": "", "clave": ""},
+=======
                 data={
                     "email": "",
                     "clave": "",
                 },
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             )
         )
 
@@ -120,6 +162,16 @@ class TestLoginView(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         mock_render.assert_called_once()
+<<<<<<< HEAD
+        render_request, template_name, context = mock_render.call_args.args
+        self.assertIs(render_request._request, request)
+        self.assertEqual(template_name, "login.html")
+        self.assertEqual(context, {"error": "Debes ingresar correo y contraseña."})
+
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.autenticar_usuario", return_value=None)
+    def test_login_con_credenciales_invalidas(self, mock_auth, mock_render):
+=======
 
         render_request, template_name, context = (
             mock_render.call_args.args
@@ -142,6 +194,7 @@ class TestLoginView(SimpleTestCase):
         mock_auth,
         mock_render,
     ):
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         request = add_session(
             self.factory.post(
                 "/usuarios/login/",
@@ -157,6 +210,12 @@ class TestLoginView(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         mock_render.assert_called_once()
+<<<<<<< HEAD
+        render_request, template_name, context = mock_render.call_args.args
+        self.assertIs(render_request._request, request)
+        self.assertEqual(template_name, "login.html")
+        self.assertEqual(context, {"error": "Correo o contraseña incorrectos."})
+=======
 
         render_request, template_name, context = (
             mock_render.call_args.args
@@ -169,6 +228,7 @@ class TestLoginView(SimpleTestCase):
             {"error": "Correo o contraseña incorrectos."},
         )
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_auth.assert_called_once_with(
             "nadie@example.com",
             "incorrecta",
@@ -180,8 +240,12 @@ class TestLoginView(SimpleTestCase):
         usuario.id_usuario = 7
         usuario.nombre_usuario = "usuario1"
         usuario.email = "usuario@example.com"
+<<<<<<< HEAD
+        usuario.id_rol_fk = 2
+=======
         usuario.id_rol_fk = ROL_USUARIO
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_auth.return_value = usuario
 
         request = add_session(
@@ -199,14 +263,25 @@ class TestLoginView(SimpleTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
         self.assertEqual(request.session["usuario_id"], 7)
+<<<<<<< HEAD
+        self.assertEqual(request.session["usuario_nombre"], "usuario1")
+=======
         self.assertEqual(
             request.session["usuario_nombre"],
             "usuario1",
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         self.assertEqual(
             request.session["usuario_email"],
             "usuario@example.com",
         )
+<<<<<<< HEAD
+
+
+class TestRegisterView(SimpleTestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+=======
         self.assertEqual(
             request.session["usuario_rol"],
             ROL_USUARIO,
@@ -379,6 +454,7 @@ class TestRegisterView(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         self.data = {
             "nombres": "Juan",
             "apellidos": "Pérez",
@@ -405,6 +481,11 @@ class TestRegisterView(SimpleTestCase):
         args, kwargs = mock_render.call_args
 
         self.assertEqual(args[1], "login.html")
+<<<<<<< HEAD
+        self.assertEqual(args[2], {
+            "error_registro": "Todos los campos son obligatorios."
+        })
+=======
         self.assertEqual(
             args[2],
             {
@@ -413,15 +494,20 @@ class TestRegisterView(SimpleTestCase):
                 )
             },
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         self.assertEqual(args[0]._request, request)
 
     @patch("apps.usuarios.views.render")
     @patch("apps.usuarios.views.Usuario.objects.filter")
+<<<<<<< HEAD
+    def test_register_rechaza_correo_duplicado(self, mock_filter, mock_render):
+=======
     def test_register_rechaza_correo_duplicado(
         self,
         mock_filter,
         mock_render,
     ):
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_filter.return_value.exists.return_value = True
 
         request = self.factory.post(
@@ -438,23 +524,39 @@ class TestRegisterView(SimpleTestCase):
         args, kwargs = mock_render.call_args
 
         self.assertEqual(args[1], "login.html")
+<<<<<<< HEAD
+        self.assertEqual(args[2], {
+            "error_registro": "El correo ya está registrado."
+        })
+        self.assertEqual(args[0]._request, request)
+=======
         self.assertEqual(
             args[2],
             {"error_registro": "El correo ya está registrado."},
         )
         self.assertEqual(args[0]._request, request)
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_filter.assert_called_once_with(
             email="juan@example.com"
         )
 
     @patch("apps.usuarios.views.render")
+<<<<<<< HEAD
+    @patch("apps.usuarios.views.Usuario.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.filter")
+    def test_register_rechaza_usuario_duplicado(
+        self,
+        mock_filter,
+        mock_create,
+=======
     @patch("apps.usuarios.views.Usuario.objects.filter")
     @patch("apps.usuarios.views.Usuario.objects.create")
     def test_register_rechaza_usuario_duplicado(
         self,
         mock_create,
         mock_filter,
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_render,
     ):
         email_query = Mock()
@@ -463,10 +565,14 @@ class TestRegisterView(SimpleTestCase):
         user_query = Mock()
         user_query.exists.return_value = True
 
+<<<<<<< HEAD
+        mock_filter.side_effect = [email_query, user_query]
+=======
         mock_filter.side_effect = [
             email_query,
             user_query,
         ]
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
         request = self.factory.post(
             "/usuarios/register/",
@@ -482,6 +588,23 @@ class TestRegisterView(SimpleTestCase):
         args, kwargs = mock_render.call_args
 
         self.assertEqual(args[1], "login.html")
+<<<<<<< HEAD
+        self.assertEqual(args[2], {
+            "error_registro": "El nombre de usuario ya está registrado."
+        })
+        self.assertEqual(args[0]._request, request)
+        mock_create.assert_not_called()
+
+    @patch("apps.usuarios.views.Usuario.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.filter")
+    def test_register_guarda_usuario_directamente(
+        self,
+        mock_filter,
+        mock_create,
+    ):
+        query = Mock()
+        query.exists.return_value = False
+=======
         self.assertEqual(
             args[2],
             {
@@ -504,6 +627,7 @@ class TestRegisterView(SimpleTestCase):
         query = Mock()
         query.exists.return_value = False
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_filter.return_value = query
 
         request = self.factory.post(
@@ -514,6 +638,28 @@ class TestRegisterView(SimpleTestCase):
         response = RegisterView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
+<<<<<<< HEAD
+        self.assertEqual(response.url, "/usuarios/login/")
+
+        mock_create.assert_called_once_with(
+            nombres="Juan",
+            apellidos="Pérez",
+            numero_tel="3001234567",
+            nombre_usuario="juanp",
+            email="juan@example.com",
+            fecha_nacimiento="2005-05-20",
+            clave="Password123",
+            id_rol_fk=2,
+        )
+
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.Usuario.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.filter")
+    def test_register_muestra_error_si_falla_la_base_de_datos(
+        self,
+        mock_filter,
+        mock_create,
+=======
         self.assertEqual(
             response.url,
             "/usuarios/login/",
@@ -565,11 +711,15 @@ class TestRegisterView(SimpleTestCase):
         self,
         mock_create,
         mock_filter,
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_render,
     ):
         query = Mock()
         query.exists.return_value = False
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_filter.return_value = query
         mock_create.side_effect = Exception("DB error")
         mock_render.return_value = HttpResponse(status=200)
@@ -580,13 +730,28 @@ class TestRegisterView(SimpleTestCase):
         )
 
         response = RegisterView.as_view()(request)
+<<<<<<< HEAD
+        self.assertEqual(response.status_code, 200)
+
+=======
 
         self.assertEqual(response.status_code, 200)
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_render.assert_called_once()
 
         args, kwargs = mock_render.call_args
 
         self.assertEqual(args[1], "login.html")
+<<<<<<< HEAD
+        self.assertEqual(args[2], {
+            "error_registro": "Error al guardar el usuario: DB error"
+        })
+        self.assertIs(args[0]._request, request)
+
+
+@override_settings(SESSION_ENGINE="django.contrib.sessions.backends.signed_cookies")
+class TestLogoutView(SimpleTestCase):
+=======
         self.assertEqual(
             args[2],
             {
@@ -604,28 +769,47 @@ class TestRegisterView(SimpleTestCase):
 )
 class TestLogoutView(SimpleTestCase):
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     def setUp(self):
         self.factory = RequestFactory()
 
     def test_logout_elimina_la_sesion_y_redirige(self):
+<<<<<<< HEAD
+        request = add_session(self.factory.get("/usuarios/logout/"))
+=======
         request = add_session(
             self.factory.get("/usuarios/logout/")
         )
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         request.session["usuario_id"] = 99
         request.session["usuario_nombre"] = "usuario"
 
         response = LogoutView.as_view()(request)
 
         self.assertEqual(response.status_code, 302)
+<<<<<<< HEAD
+        self.assertEqual(response.url, "/usuarios/login/")
+=======
         self.assertEqual(
             response.url,
             "/usuarios/login/",
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         self.assertIsNone(request.session.get("usuario_id"))
 
 
 class TestPerfilView(SimpleTestCase):
+<<<<<<< HEAD
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    @patch("apps.usuarios.views.obtener_usuario", return_value=None)
+    def test_perfil_usuario_no_encontrado(self, mock_get):
+        request = self.factory.get("/usuarios/perfil/99/")
+
+        response = PerfilView.as_view()(request, id_usuario=99)
+=======
 
     def setUp(self):
         self.factory = RequestFactory()
@@ -664,13 +848,17 @@ class TestPerfilView(SimpleTestCase):
             request,
             id_usuario=99,
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
         self.assertEqual(response.status_code, 404)
         self.assertEqual(
             response.data,
             {"detail": "Usuario no encontrado."},
         )
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_get.assert_called_once_with(99)
 
     @patch("apps.usuarios.views.obtener_usuario")
@@ -683,6 +871,19 @@ class TestPerfilView(SimpleTestCase):
         usuario.nombre_usuario = "juanp"
         usuario.email = "juan@example.com"
         usuario.fecha_nacimiento = datetime.date(2005, 5, 20)
+<<<<<<< HEAD
+        usuario.id_rol_fk = 2
+        mock_get.return_value = usuario
+
+        request = self.factory.get("/usuarios/perfil/7/")
+
+        response = PerfilView.as_view()(request, id_usuario=7)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["id_usuario"], 7)
+        self.assertEqual(response.data["email"], "juan@example.com")
+        self.assertEqual(response.data["id_rol_fk"], 2)
+=======
         usuario.id_rol_fk = ROL_USUARIO
 
         mock_get.return_value = usuario
@@ -778,3 +979,4 @@ class TestPerfilView(SimpleTestCase):
         self.assertEqual(response.data["id_usuario"], 8)
 
         mock_get.assert_called_once_with(8)
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042

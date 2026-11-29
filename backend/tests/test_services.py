@@ -1,9 +1,14 @@
 from unittest.mock import Mock, patch
 
+<<<<<<< HEAD
+from django.test import SimpleTestCase
+
+=======
 from django.contrib.auth.hashers import check_password, make_password
 from django.test import SimpleTestCase
 
 from apps.usuarios.roles import ROL_TECNICO
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 from apps.usuarios.services import (
     autenticar_usuario,
     listar_tecnicos,
@@ -14,9 +19,14 @@ from apps.solicitudes.services import contar_solicitudes_pendientes
 
 
 class TestUsuariosServices(SimpleTestCase):
+<<<<<<< HEAD
+    @patch("apps.usuarios.services.Usuario.objects.get")
+    def test_autenticar_usuario_correcto(self, mock_get):
+=======
 
     @patch("apps.usuarios.services.Usuario.objects.get")
     def test_autenticar_usuario_correcto_con_clave_antigua(self, mock_get):
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         usuario = Mock()
         usuario.clave = "Password123"
         mock_get.return_value = usuario
@@ -27,6 +37,9 @@ class TestUsuariosServices(SimpleTestCase):
         )
 
         self.assertIs(result, usuario)
+<<<<<<< HEAD
+        mock_get.assert_called_once_with(email="juan@example.com")
+=======
         self.assertNotEqual(usuario.clave, "Password123")
         self.assertTrue(
             check_password("Password123", usuario.clave)
@@ -50,12 +63,17 @@ class TestUsuariosServices(SimpleTestCase):
         self.assertIs(result, usuario)
         self.assertEqual(usuario.clave, hash_original)
         usuario.save.assert_not_called()
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
     @patch("apps.usuarios.services.Usuario.objects.get")
     def test_autenticar_usuario_clave_incorrecta(self, mock_get):
         usuario = Mock()
+<<<<<<< HEAD
+        usuario.clave = "Password123"
+=======
         usuario.clave = make_password("Password123")
         hash_original = usuario.clave
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         mock_get.return_value = usuario
 
         result = autenticar_usuario(
@@ -64,6 +82,8 @@ class TestUsuariosServices(SimpleTestCase):
         )
 
         self.assertIsNone(result)
+<<<<<<< HEAD
+=======
         self.assertEqual(usuario.clave, hash_original)
         usuario.save.assert_not_called()
 
@@ -79,6 +99,7 @@ class TestUsuariosServices(SimpleTestCase):
         )
 
         self.assertIsNone(result)
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
     @patch("apps.usuarios.services.Usuario.objects.get")
     def test_obtener_usuario_inexistente(self, mock_get):
@@ -98,15 +119,22 @@ class TestUsuariosServices(SimpleTestCase):
 
         result = listar_tecnicos()
 
+<<<<<<< HEAD
+        mock_filter.assert_called_once_with(id_rol_fk=3)
+=======
         mock_filter.assert_called_once_with(
             id_rol_fk=ROL_TECNICO
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         queryset.order_by.assert_called_once_with("nombres")
         self.assertEqual(result, ["tecnico"])
 
 
 class TestEquiposServices(SimpleTestCase):
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @patch("apps.equipos.services.Equipo.objects.select_related")
     def test_listar_equipos_ordena_por_codigo(self, mock_select_related):
         queryset = Mock()
@@ -124,7 +152,10 @@ class TestEquiposServices(SimpleTestCase):
 
 
 class TestSolicitudesServices(SimpleTestCase):
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @patch("apps.solicitudes.services.Solicitud.objects.filter")
     def test_contar_solicitudes_pendientes_incluye_las_asignadas(self, mock_filter):
         queryset = Mock()

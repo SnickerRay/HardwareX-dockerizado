@@ -1,5 +1,17 @@
 from rest_framework.permissions import BasePermission
 
+<<<<<<< HEAD
+
+class EsUsuarioAutenticado(BasePermission):
+    """
+    Permiso base para usuarios autenticados.
+    """
+
+    message = "Debes estar autenticado para realizar esta acción."
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated)
+=======
 from .roles import (
     ROL_ADMINISTRADOR,
     ROL_USUARIO,
@@ -79,3 +91,4 @@ class EsUsuarioPropietario(EsUsuarioAutenticado):
             rol == ROL_ADMINISTRADOR
             or str(usuario_id) == str(id_usuario)
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042

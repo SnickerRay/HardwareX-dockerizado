@@ -1,4 +1,7 @@
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 from pathlib import Path
 import re
 from unittest.mock import patch
@@ -27,7 +30,10 @@ LOGIN_JS = BASE_DIR / "frontend" / "static" / "js" / "login.js"
 
 
 class TestLoginFrontend(SimpleTestCase):
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -73,7 +79,10 @@ class TestLoginFrontend(SimpleTestCase):
 
 
 class TestEquiposFrontend(SimpleTestCase):
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -93,7 +102,10 @@ class TestEquiposFrontend(SimpleTestCase):
 
 
 class TestAdminTechniciansFrontend(SimpleTestCase):
+<<<<<<< HEAD
+=======
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -139,6 +151,10 @@ class TestAdminTechniciansFrontend(SimpleTestCase):
             fetch_redirect_response=False,
         )
 
+<<<<<<< HEAD
+
+class TestTechnicianFrontend(SimpleTestCase):
+=======
     @patch("apps.solicitudes.views.messages.error")
     @patch("apps.solicitudes.views.asignar_tecnico")
     def test_usuario_no_puede_asignar_tecnicos(
@@ -192,6 +208,7 @@ class TestAdminTechniciansFrontend(SimpleTestCase):
 
 class TestTechnicianFrontend(SimpleTestCase):
 
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -245,6 +262,8 @@ class TestTechnicianFrontend(SimpleTestCase):
             reverse("tecnico"),
             fetch_redirect_response=False,
         )
+<<<<<<< HEAD
+=======
 
     @patch("apps.solicitudes.views.messages.error")
     @patch("apps.solicitudes.views.aceptar_asignacion")
@@ -289,3 +308,4 @@ class TestTechnicianFrontend(SimpleTestCase):
             reverse("inicio"),
             fetch_redirect_response=False,
         )
+>>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
