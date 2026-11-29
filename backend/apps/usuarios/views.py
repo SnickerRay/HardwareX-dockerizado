@@ -1,18 +1,12 @@
-<<<<<<< HEAD
-=======
 
 import hashlib
 import logging
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 import re
 from datetime import date
 
 from django.contrib.auth import logout
-<<<<<<< HEAD
-=======
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
@@ -22,8 +16,6 @@ from rest_framework.views import APIView
 
 from .models import Usuario
 from .services import autenticar_usuario, obtener_usuario
-<<<<<<< HEAD
-=======
 from .permissions import EsUsuarioAutenticado, EsUsuarioPropietario
 from .roles import (
     ROL_ADMINISTRADOR,
@@ -40,7 +32,6 @@ logger = logging.getLogger(__name__)
 
 MAX_INTENTOS_LOGIN = 3
 TIEMPO_BLOQUEO_LOGIN = 15 * 60
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
 
 
 # ==========================================
@@ -52,16 +43,6 @@ class LoginView(APIView):
     @staticmethod
     def _destino_por_rol(request):
         rol = request.session.get("usuario_rol")
-<<<<<<< HEAD
-        if rol == 1:
-            return redirect("admin_home")
-        if rol == 2:
-            return redirect("inicio")
-        if rol == 3:
-            return redirect("tecnico")
-        return redirect("login")
-
-=======
 
         if rol == ROL_ADMINISTRADOR:
             return redirect("admin_home")
@@ -111,7 +92,6 @@ class LoginView(APIView):
 
         return intentos
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
     def get(self, request):
 
         if request.session.get("usuario_id"):
@@ -119,11 +99,7 @@ class LoginView(APIView):
 
         return render(
             request,
-<<<<<<< HEAD
-            "login.html"
-=======
             "login.html",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         )
 
     def post(self, request):
@@ -132,33 +108,15 @@ class LoginView(APIView):
         clave = request.POST.get("clave", "").strip()
 
         if not email or not clave:
-<<<<<<< HEAD
-
-=======
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             return render(
                 request,
                 "login.html",
                 {
                     "error": "Debes ingresar correo y contraseña."
-<<<<<<< HEAD
-                }
-            )
-
-        usuario = autenticar_usuario(
-            email,
-            clave
-        )
-
-        if usuario is None:
-
-=======
                 },
             )
 
-        # ==========================================
         # IDENTIFICAR CORREO E IP
-        # ==========================================
 
         ip = request.META.get(
             "REMOTE_ADDR",
@@ -170,9 +128,7 @@ class LoginView(APIView):
             ip,
         )
 
-        # ==========================================
         # VERIFICAR SI ESTA BLOQUEADO
-        # ==========================================
 
         intentos = cache.get(
             clave_cache,
@@ -188,9 +144,7 @@ class LoginView(APIView):
                 },
             )
 
-        # ==========================================
         # AUTENTICAR USUARIO
-        # ==========================================
 
         try:
             usuario = autenticar_usuario(
@@ -220,40 +174,25 @@ class LoginView(APIView):
                 clave_cache,
             )
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             return render(
                 request,
                 "login.html",
                 {
                     "error": "Correo o contraseña incorrectos."
-<<<<<<< HEAD
-                }
-            )
-
-        request.session["usuario_id"] = usuario.id_usuario
-        request.session["usuario_nombre"] = usuario.nombre_usuario
-        request.session["usuario_email"] = usuario.email
-        # El rol se toma del registro autenticado, nunca del formulario.
-=======
                 },
             )
 
-        # ==========================================
         # LOGIN CORRECTO: REINICIAR INTENTOS
-        # ==========================================
 
         cache.delete(clave_cache)
 
-        # ==========================================
         # CREAR SESION
-        # ==========================================
 
         request.session.cycle_key()
 
         request.session["usuario_id"] = usuario.id_usuario
         request.session["usuario_nombre"] = usuario.nombre_usuario
         request.session["usuario_email"] = usuario.email
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         request.session["usuario_rol"] = usuario.id_rol_fk
 
         request.session.set_expiry(
@@ -273,84 +212,47 @@ class RegisterView(APIView):
 
         return render(
             request,
-<<<<<<< HEAD
-            "login.html"
-=======
             "login.html",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         )
 
     def post(self, request):
 
         nombres = request.POST.get(
             "nombres",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         apellidos = request.POST.get(
             "apellidos",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         numero_tel = request.POST.get(
             "numero_tel",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         nombre_usuario = request.POST.get(
             "nombre_usuario",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         email = request.POST.get(
             "email",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         fecha_nacimiento = request.POST.get(
             "fecha_nacimiento",
-<<<<<<< HEAD
-            ""
-=======
             "",
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         ).strip()
 
         clave = request.POST.get(
             "clave",
-<<<<<<< HEAD
-            ""
-        ).strip()
-
-
-=======
             "",
         ).strip()
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
-        # ==========================================
         # VALIDAR CAMPOS
-        # ==========================================
 
         if not all([
             nombres,
@@ -359,47 +261,12 @@ class RegisterView(APIView):
             nombre_usuario,
             email,
             fecha_nacimiento,
-<<<<<<< HEAD
-            clave
-        ]):
-
-=======
             clave,
         ]):
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             return render(
                 request,
                 "login.html",
                 {
-<<<<<<< HEAD
-                    "error_registro":
-                    "Todos los campos son obligatorios."
-                }
-            )
-
-        if not re.fullmatch(r"[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'-]{2,100}", nombres):
-            return render(
-                request,
-                "login.html",
-                {"error_registro": "Ingresa nombres válidos (solo letras y espacios)."},
-            )
-
-        if not re.fullmatch(r"[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'-]{2,100}", apellidos):
-            return render(
-                request,
-                "login.html",
-                {"error_registro": "Ingresa apellidos válidos (solo letras y espacios)."},
-            )
-
-        if not re.fullmatch(r"[+0-9()\s-]{7,20}", numero_tel):
-            return render(
-                request,
-                "login.html",
-                {"error_registro": "Ingresa un número de teléfono válido."},
-            )
-
-        if not re.fullmatch(r"[A-Za-z0-9_.-]{3,50}", nombre_usuario):
-=======
                     "error_registro": (
                         "Todos los campos son obligatorios."
                     )
@@ -410,15 +277,10 @@ class RegisterView(APIView):
             r"[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'-]{2,100}",
             nombres,
         ):
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             return render(
                 request,
                 "login.html",
                 {
-<<<<<<< HEAD
-                    "error_registro":
-                    "El usuario debe tener 3-50 caracteres: letras, números, punto, guion o guion bajo."
-=======
                     "error_registro": (
                         "Ingresa nombres válidos "
                         "(solo letras y espacios)."
@@ -455,39 +317,39 @@ class RegisterView(APIView):
                 },
             )
 
-        if not re.fullmatch(
-            r"[A-Za-z0-9_.-]{3,50}",
-            nombre_usuario,
-        ):
+        # VALIDAR NOMBRE DE USUARIO
+
+        if not nombre_usuario:
             return render(
                 request,
                 "login.html",
                 {
                     "error_registro": (
-                        "El usuario debe tener 3-50 caracteres: "
-                        "letras, números, punto, guion o guion bajo."
+                        "El nombre de usuario es obligatorio."
                     )
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
                 },
             )
 
+        if len(nombre_usuario) > 50:
+            return render(
+                request,
+                "login.html",
+                {
+                    "error_registro": (
+                        "El nombre de usuario no puede superar 50 caracteres."
+                    )
+                },
+            )
+
+        # VALIDAR CORREO
+
         try:
             validate_email(email)
-<<<<<<< HEAD
-=======
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         except ValidationError:
             return render(
                 request,
                 "login.html",
-<<<<<<< HEAD
-                {"error_registro": "Ingresa un correo electrónico válido."},
-            )
-
-        try:
-            fecha_nacimiento_valida = date.fromisoformat(fecha_nacimiento)
-=======
                 {
                     "error_registro": (
                         "Ingresa un correo electrónico válido."
@@ -495,89 +357,41 @@ class RegisterView(APIView):
                 },
             )
 
+        # VALIDAR FECHA DE NACIMIENTO
+
         try:
             fecha_nacimiento_valida = date.fromisoformat(
                 fecha_nacimiento,
             )
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
         except ValueError:
             return render(
                 request,
                 "login.html",
-<<<<<<< HEAD
-                {"error_registro": "Ingresa una fecha de nacimiento válida."},
-=======
                 {
                     "error_registro": (
                         "Ingresa una fecha de nacimiento válida."
                     )
                 },
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             )
 
         if fecha_nacimiento_valida > date.today():
             return render(
                 request,
                 "login.html",
-<<<<<<< HEAD
-                {"error_registro": "La fecha de nacimiento no puede ser futura."},
-=======
                 {
                     "error_registro": (
                         "La fecha de nacimiento no puede ser futura."
                     )
                 },
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             )
+
+        # VALIDAR CONTRASEÑA
 
         if len(clave) < 8 or len(clave) > 128:
             return render(
                 request,
                 "login.html",
-<<<<<<< HEAD
-                {"error_registro": "La contraseña debe tener entre 8 y 128 caracteres."},
-            )
-
-        # ==========================================
-        # VALIDAR CORREO
-        # ==========================================
-
-        if Usuario.objects.filter(
-            email=email
-        ).exists():
-
-            return render(
-                request,
-                "login.html",
-                {
-                    "error_registro":
-                    "El correo ya está registrado."
-                }
-            )
-
-
-        # ==========================================
-        # VALIDAR USUARIO
-        # ==========================================
-
-        if Usuario.objects.filter(
-            nombre_usuario=nombre_usuario
-        ).exists():
-
-            return render(
-                request,
-                "login.html",
-                {
-                    "error_registro":
-                    "El nombre de usuario ya está registrado."
-                }
-            )
-
-
-        # ==========================================
-        # GUARDAR DIRECTAMENTE EN POSTGRESQL
-=======
                 {
                     "error_registro": (
                         "La contraseña debe tener entre "
@@ -586,43 +400,10 @@ class RegisterView(APIView):
                 },
             )
 
-        # ==========================================
         # VALIDAR Y GUARDAR USUARIO
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
-        # ==========================================
 
         try:
 
-<<<<<<< HEAD
-            Usuario.objects.create(
-
-                nombres=nombres,
-
-                apellidos=apellidos,
-
-                numero_tel=numero_tel,
-
-                nombre_usuario=nombre_usuario,
-
-                email=email,
-
-                fecha_nacimiento=fecha_nacimiento,
-
-                clave=clave,
-
-                # Rol Usuario
-                id_rol_fk=2
-            )
-
-        except Exception as error:
-
-            print(
-                "ERROR AL GUARDAR USUARIO:"
-            )
-
-            print(error)
-
-=======
             if Usuario.objects.filter(email=email).exists():
                 return render(
                     request,
@@ -648,6 +429,7 @@ class RegisterView(APIView):
                 )
 
             # Guardar usuario con contraseña hasheada.
+
             Usuario.objects.create(
                 nombres=nombres,
                 apellidos=apellidos,
@@ -664,19 +446,10 @@ class RegisterView(APIView):
                 "Error inesperado durante el registro de un usuario."
             )
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
             return render(
                 request,
                 "login.html",
                 {
-<<<<<<< HEAD
-                    "error_registro":
-                    f"Error al guardar el usuario: {error}"
-                }
-            )
-
-
-=======
                     "error_registro": (
                         "No fue posible completar el registro. "
                         "Inténtalo nuevamente."
@@ -684,10 +457,7 @@ class RegisterView(APIView):
                 },
             )
 
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
-        # ==========================================
         # REGISTRO CORRECTO
-        # ==========================================
 
         return redirect("login")
 
@@ -717,93 +487,229 @@ class LogoutView(APIView):
 
 class PerfilView(APIView):
 
-<<<<<<< HEAD
-    def get(
-        self,
-        request,
-        id_usuario
-    ):
-
-        usuario = obtener_usuario(
-            id_usuario
-        )
-
-        if usuario is None:
-
-            return Response(
-                {
-                    "detail":
-                    "Usuario no encontrado."
-                },
-                status=404
-            )
-
-        return Response(
-            {
-                "id_usuario":
-                    usuario.id_usuario,
-
-                "nombres":
-                    usuario.nombres,
-
-                "apellidos":
-                    usuario.apellidos,
-
-                "numero_tel":
-                    usuario.numero_tel,
-
-                "nombre_usuario":
-                    usuario.nombre_usuario,
-
-                "email":
-                    usuario.email,
-
-                "fecha_nacimiento":
-                    usuario.fecha_nacimiento,
-
-                "id_rol_fk":
-                    usuario.id_rol_fk,
-            }
-        )
-=======
     permission_classes = [EsUsuarioAutenticado]
 
-    def get(self, request, id_usuario):
+    def get(self, request, id_usuario=None):
 
-        permiso_propietario = EsUsuarioPropietario()
+        usuario_id = request.session.get("usuario_id")
 
-        if not permiso_propietario.tiene_propiedad(
-            request,
-            id_usuario,
-        ):
-            return Response(
-                {
-                    "detail": (
-                        "No tienes permisos para consultar "
-                        "este perfil."
-                    )
-                },
-                status=403,
-            )
+        if not usuario_id:
+            return redirect("login")
 
-        usuario = obtener_usuario(id_usuario)
+        # CONSULTAR UN PERFIL ESPECIFICO
+
+        if id_usuario is not None:
+
+            permiso_propietario = EsUsuarioPropietario()
+
+            if not permiso_propietario.tiene_propiedad(
+                request,
+                id_usuario
+            ):
+                return Response(
+                    {
+                        "detail": (
+                            "No tienes permisos para consultar "
+                            "este perfil."
+                        )
+                    },
+                    status=403
+                )
+
+            usuario = obtener_usuario(id_usuario)
+
+            if usuario is None:
+                return Response(
+                    {"detail": "Usuario no encontrado."},
+                    status=404
+                )
+
+            return Response({
+                "id_usuario": usuario.id_usuario,
+                "nombres": usuario.nombres,
+                "apellidos": usuario.apellidos,
+                "numero_tel": usuario.numero_tel,
+                "nombre_usuario": usuario.nombre_usuario,
+                "email": usuario.email,
+                "fecha_nacimiento": usuario.fecha_nacimiento,
+                "id_rol_fk": usuario.id_rol_fk,
+            })
+
+        # CONSULTAR PERFIL PROPIO
+
+        usuario = obtener_usuario(usuario_id)
 
         if usuario is None:
+            return redirect("login")
+
+        return render(
+            request,
+            "perfil.html",
+            {"usuario": usuario}
+        )
+
+    def post(self, request, id_usuario=None):
+
+        usuario_id = request.session.get("usuario_id")
+
+        if not usuario_id:
+            return redirect("login")
+
+        # IMPEDIR MODIFICACIONES DE PERFILES AJENOS
+
+        if id_usuario is not None and id_usuario != usuario_id:
             return Response(
-                {
-                    "detail": "Usuario no encontrado."
-                },
-                status=404,
+                {"detail": "No tienes permisos para modificar este perfil."},
+                status=403
             )
 
-        return Response({
-            "id_usuario": usuario.id_usuario,
-            "nombres": usuario.nombres,
-            "apellidos": usuario.apellidos,
-            "numero_tel": usuario.numero_tel,
-            "nombre_usuario": usuario.nombre_usuario,
-            "email": usuario.email,
-            "fecha_nacimiento": usuario.fecha_nacimiento,
-            "id_rol_fk": usuario.id_rol_fk,
-        })
->>>>>>> 035ab46f93a09b1663ac2b8f0c1ff71d737b9042
+        usuario = obtener_usuario(usuario_id)
+
+        if usuario is None:
+            return redirect("login")
+
+        nombres = request.POST.get("nombres", "").strip()
+        apellidos = request.POST.get("apellidos", "").strip()
+        numero_tel = request.POST.get("numero_tel", "").strip()
+        nombre_usuario = request.POST.get("nombre_usuario", "").strip()
+        email = request.POST.get("email", "").strip()
+        fecha_nacimiento = request.POST.get("fecha_nacimiento", "").strip()
+
+        datos = {
+            "nombres": nombres,
+            "apellidos": apellidos,
+            "numero_tel": numero_tel,
+            "nombre_usuario": nombre_usuario,
+            "email": email,
+            "fecha_nacimiento": fecha_nacimiento,
+        }
+
+        def respuesta_error(mensaje):
+            return render(
+                request,
+                "perfil.html",
+                {
+                    "usuario": usuario,
+                    "datos_formulario": datos,
+                    "error": mensaje,
+                }
+            )
+
+        # VALIDAR CAMPOS OBLIGATORIOS
+
+        if not all(datos.values()):
+            return respuesta_error(
+                "Todos los campos son obligatorios."
+            )
+
+        # VALIDAR NOMBRES
+
+        patron_nombres = r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]{2,100}"
+
+        if not re.fullmatch(patron_nombres, nombres):
+            return respuesta_error("Ingresa nombres válidos.")
+
+        if not re.fullmatch(patron_nombres, apellidos):
+            return respuesta_error("Ingresa apellidos válidos.")
+
+        # VALIDAR TELEFONO
+
+        if not re.fullmatch(r"[+0-9()\s-]{7,20}", numero_tel):
+            return respuesta_error("Ingresa un teléfono válido.")
+
+        # VALIDAR NOMBRE DE USUARIO SIN RESTRINGIR CARACTERES
+
+        if not nombre_usuario:
+            return respuesta_error(
+                "El nombre de usuario es obligatorio."
+            )
+
+        if len(nombre_usuario) > 50:
+            return respuesta_error(
+                "El nombre de usuario no puede superar 50 caracteres."
+            )
+
+        # VALIDAR CORREO
+
+        try:
+            validate_email(email)
+
+        except ValidationError:
+            return respuesta_error(
+                "Ingresa un correo electrónico válido."
+            )
+
+        # VALIDAR FECHA DE NACIMIENTO
+
+        try:
+            fecha_nacimiento_valida = date.fromisoformat(
+                fecha_nacimiento
+            )
+
+        except ValueError:
+            return respuesta_error("Ingresa una fecha válida.")
+
+        if fecha_nacimiento_valida > date.today():
+            return respuesta_error(
+                "La fecha de nacimiento no puede ser futura."
+            )
+
+        # COMPROBAR CORREO DUPLICADO
+
+        if Usuario.objects.filter(email=email).exclude(
+            id_usuario=usuario_id
+        ).exists():
+            return respuesta_error(
+                "El correo electrónico ya está registrado."
+            )
+
+        # COMPROBAR NOMBRE DE USUARIO DUPLICADO
+
+        if Usuario.objects.filter(
+            nombre_usuario=nombre_usuario
+        ).exclude(id_usuario=usuario_id).exists():
+            return respuesta_error(
+                "El nombre de usuario ya está registrado."
+            )
+
+        # ACTUALIZAR CAMPOS PERMITIDOS
+
+        try:
+            usuario.nombres = nombres
+            usuario.apellidos = apellidos
+            usuario.numero_tel = numero_tel
+            usuario.nombre_usuario = nombre_usuario
+            usuario.email = email
+            usuario.fecha_nacimiento = fecha_nacimiento_valida
+
+            usuario.save(update_fields=[
+                "nombres",
+                "apellidos",
+                "numero_tel",
+                "nombre_usuario",
+                "email",
+                "fecha_nacimiento",
+            ])
+
+            # ACTUALIZAR SESION
+
+            request.session["usuario_nombre"] = nombre_usuario
+            request.session["usuario_email"] = email
+
+            return render(
+                request,
+                "perfil.html",
+                {
+                    "usuario": usuario,
+                    "mensaje": "Tus datos se actualizaron correctamente."
+                }
+            )
+
+        except Exception:
+            logger.exception(
+                "Error al actualizar el perfil del usuario."
+            )
+
+            return respuesta_error(
+                "No fue posible actualizar tus datos. Inténtalo nuevamente."
+            )
