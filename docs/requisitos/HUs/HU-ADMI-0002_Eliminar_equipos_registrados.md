@@ -1,5 +1,5 @@
 
-# HU-ADMI-0002 — Eliminar equipos registrados
+# HU-ADMI-0002 — Dar de baja equipos registrados
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## Historia
 
-Como administrador, necesito eliminar equipos registrados, con la finalidad de depurar información innecesaria y mantener actualizada la base de datos de Hardwarex.
+Como administrador, necesito dar de baja equipos registrados, con la finalidad de mantener actualizado el inventario sin perder el historial de mantenimiento y las relaciones del equipo.
 
 ---
 
@@ -27,11 +27,17 @@ Como administrador, necesito eliminar equipos registrados, con la finalidad de d
 ### CA-ADMI-0002.1 — Eliminación correcta
 
 - **Dado que** el equipo existe y se encuentra registrado en Hardwarex.
-- **Cuando** el administrador seleccione la opción de eliminar y confirme la operación.
-- **Entonces** el sistema debe eliminar el registro correctamente y actualizar el listado de equipos.
+- **Cuando**  el administrador confirme la baja de un equipo existente.
+- **Entonces** el sistema debe cambiar su estado general a dado_de_baja y actualizar el listado.
 
 ### CA-ADMI-0002.2 — Equipo no encontrado
 
-- **Dado que** el equipo que se desea eliminar no existe en el sistema.
-- **Cuando** el administrador intente realizar la eliminación.
+- **Dado que** el equipo que se desea dar de baja no existe en el sistema.
+- **Cuando** el administrador intente realizar la acción.
 - **Entonces** el sistema debe mostrar un mensaje indicando que no se encontró el equipo.
+
+### CA-ADMI-0002.3 — Sistema actualizado
+
+- **Dado que** el equipo ya fue dado de baja.
+- **Cuando** el administrador revise el historial relacionado al sistema.
+- **Entonces** El sistema debe conservar el historial y los registros relacionados con el equipo

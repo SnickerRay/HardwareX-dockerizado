@@ -67,7 +67,7 @@
         .menu-item.active {
             background: rgba(96, 165, 250, 0.18);
             color: #ffffff;
-        } 
+        }
 
 
         .logout-area a {
@@ -268,6 +268,10 @@
         .badge-pendiente {
             background: #fef9c3;
             color: #7c3aed;
+        }
+        .badge-cancelado {
+            background: #fee2e2;
+            color: #b91c1c;
         }
 
         .btn-detail {

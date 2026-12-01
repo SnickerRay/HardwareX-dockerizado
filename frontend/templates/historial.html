@@ -39,83 +39,90 @@
             </div>
         </aside>
 
-        <main class="main-panel">
-            <header class="top-bar">
-                <div class="page-info">
-                    <p class="eyebrow" style="margin:0; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; font-size:0.82rem;">Historial</p>
-                    <h1 class="page-title">Historial de servicios</h1>
-                    <p class="page-copy">Revisa tus registros de mantenimiento y reportes recientes. Si no hay registros, verás el mensaje de estado.</p>
-                </div>
-                <div class="user-info">
-                    <div class="notification"><i class="fa-regular fa-bell"></i></div>
-                    <div class="avatar"><img src="https://ui-avatars.com/api/?name=Juan+Doe&background=1d4ed8&color=ffffff" alt="Usuario"></div>
-                    <div class="user-details">
-                        <span class="name">Juan Doe</span>
-                        <span class="role">Usuario</span>
-                    </div>
-                </div>
-            </header>
 
-            <section class="card-panel">
-                <header>
-                    <div>
-                        <p class="section-title">Mis registros</p>
-                        <p class="section-copy">Aquí se muestran los mantenimientos que has registrado.</p>
-                    </div>
-                    <button class="btn primary">+ Generar reporte</button>
-                </header>
+<main class="main-panel">
+    <header class="top-bar">
+        <div class="page-info">
+            <p class="eyebrow" style="margin:0; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; font-size:0.82rem;">
+                Historial
+            </p>
+            <h1 class="page-title">Historial de servicios</h1>
+            <p class="page-copy">
+                Revisa tus solicitudes de mantenimiento y el seguimiento de tus equipos.
+            </p>
+        </div>
+    </header>
 
-                <div id="empty-state" class="empty-state">
-                    <i class="fa-regular fa-folder-open" style="font-size:1.9rem; color:#94a3b8; margin-bottom:16px;"></i>
-                    <p style="margin:0;">Sin registros realizados</p>
-                </div>
+    <section class="card-panel">
+        <header>
+            <div>
+                <p class="section-title">Mis registros</p>
+                <p class="section-copy">
+                    Aquí se muestran las solicitudes que has registrado.
+                </p>
+            </div>
 
-                <div class="table-card">
-                    <table class="table" aria-label="Tabla de historial de mantenimiento">
-                        <thead>
-                            <tr>
-                                <th>ID Ticket</th>
-                                <th>Fecha</th>
-                                <th>Equipo / Dispositivo</th>
-                                <th>Tipo de falla</th>
-                                <th>Técnico asignado</th>
-                                <th>Estado</th>
-                                <th>Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="record-table-body">
-                            <tr class="record-row">
-                                <td>#MANT-001</td>
-                                <td>12 Oct 2023</td>
-                                <td>Servidor Dell PowerEdge</td>
-                                <td>Sobrecalentamiento</td>
-                                <td>Juan Pérez</td>
-                                <td><span class="badge badge-completado">Completado</span></td>
-                                <td><button class="btn-detail">Ver</button></td>
-                            </tr>
-                            <tr class="record-row">
-                                <td>#MANT-002</td>
-                                <td>14 Oct 2023</td>
-                                <td>Workstation HP Z4</td>
-                                <td>Error de disco NVMe</td>
-                                <td>Maria Gomez</td>
-                                <td><span class="badge badge-completado">Completado</span></td>
-                                <td><button class="btn-detail">Ver</button></td>
-                            </tr>
-                            <tr class="record-row">
-                                <td>#MANT-003</td>
-                                <td>15 Oct 2023</td>
-                                <td>Switch Cisco 2960</td>
-                                <td>Pérdida de paquetes</td>
-                                <td>Juan Pérez</td>
-                                <td><span class="badge badge-en-reparacion">En revisión</span></td>
-                                <td><button class="btn-detail">Ver</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+            <a href="{% url 'inicio' %}" class="btn primary">
+                + Generar reporte
+            </a>
+        </header>
+
+        <div id="empty-state"
+             class="empty-state{% if not registros %} visible{% endif %}">
+            <i class="fa-regular fa-folder-open"
+               style="font-size:1.9rem; color:#94a3b8; margin-bottom:16px;">
+            </i>
+            <p style="margin:0;">Sin registros realizados</p>
+            <p style="margin-top:8px;">
+                Cuando registres una solicitud, aparecerá aquí.
+            </p>
+        </div>
+
+        <div class="table-card">
+            <table class="table" aria-label="Tabla de historial de solicitudes">
+                <thead>
+                    <tr>
+                        <th>ID Ticket</th>
+                        <th>Fecha</th>
+                        <th>Equipo / Dispositivo</th>
+                        <th>Tipo de falla</th>
+                        <th>Técnico asignado</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody id="record-table-body">
+                    {% for registro in registros %}
+                        <tr class="record-row">
+                            <td>#SOL-{{ registro.id_solicitud }}</td>
+
+                            <td>
+                                {{ registro.fecha_solicitud|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ registro.equipo_codigo }}
+                                <br>
+                                <small>{{ registro.tipo_equipo }}</small>
+                            </td>
+
+                            <td>{{ registro.tipo_falla }}</td>
+
+                            <td>{{ registro.tecnico }}</td>
+
+                            <td>
+                                <span class="badge {{ registro.estado_clase }}">
+                                    {{ registro.estado_label }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
     </div>
 
     <script src="{% static 'js/historial.js' %}"></script>

@@ -1,6 +1,6 @@
 
 from django.db import connection, transaction
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.utils import timezone
 from apps.equipos.models import Equipo
 
@@ -277,6 +277,90 @@ def crear_solicitud(
         tipo_falla=tipo_falla,
         fecha_deteccion=timezone.now(),
     )
-
     return solicitud
 
+def listar_historial_usuario(id_usuario):
+    """
+    Lista las solicitudes de un usuario con su equipo,
+    última falla registrada y última asignación.
+    """
+    solicitudes = (
+        Solicitud.objects
+        .filter(id_usuario_fk_id=id_usuario)
+        .select_related(
+            "id_equipo_fk",
+            "id_equipo_fk__id_tipo_equipo_fk",
+        )
+        .prefetch_related(
+            Prefetch(
+                "fallas",
+                queryset=(
+                    Falla.objects
+                    .order_by("-fecha_deteccion", "-id_falla")
+                ),
+                to_attr="fallas_historial",
+            ),
+            Prefetch(
+                "asignaciones",
+                queryset=(
+                    Asignacion.objects
+                    .select_related("id_tecnico_fk")
+                    .order_by("-fecha_asignacion", "-id_asignacion")
+                ),
+                to_attr="asignaciones_historial",
+            ),
+        )
+        .order_by("-fecha_solicitud", "-id_solicitud")
+    )
+
+    estados = {
+        "pendiente": ("Pendiente", "badge-pendiente"),
+        "en_proceso": ("En reparación", "badge-en-reparacion"),
+        "resuelta": ("Resuelta", "badge-completado"),
+        "cancelada": ("Cancelada", "badge-cancelado"),
+    }
+
+    registros = []
+
+    for solicitud in solicitudes:
+        equipo = solicitud.id_equipo_fk
+        tipo_equipo = equipo.id_tipo_equipo_fk
+
+        fallas = solicitud.fallas_historial
+        asignaciones = solicitud.asignaciones_historial
+
+        ultima_falla = fallas[0] if fallas else None
+        ultima_asignacion = asignaciones[0] if asignaciones else None
+
+        tecnico = (
+            ultima_asignacion.id_tecnico_fk
+            if ultima_asignacion
+            else None
+        )
+
+        estado_label, estado_clase = estados.get(
+            solicitud.estado,
+            (solicitud.estado.replace("_", " ").capitalize(), "badge-pendiente"),
+        )
+
+        registros.append({
+            "id_solicitud": solicitud.id_solicitud,
+            "fecha_solicitud": solicitud.fecha_solicitud,
+            "equipo_codigo": equipo.codigo,
+            "tipo_equipo": tipo_equipo.nombre_tipo,
+            "tipo_falla": (
+                ultima_falla.tipo_falla
+                if ultima_falla
+                else "Sin clasificar"
+            ),
+            "tecnico": (
+                f"{tecnico.nombres} {tecnico.apellidos}"
+                if tecnico
+                else "Sin asignar"
+            ),
+            "estado": solicitud.estado,
+            "estado_label": estado_label,
+            "estado_clase": estado_clase,
+        })
+
+    return registros

@@ -9,7 +9,11 @@ from apps.equipos.services import (
 )
 from apps.usuarios.services import listar_tecnicos
 from apps.reportes.services import listar_reportes
-from apps.solicitudes.services import listar_solicitudes
+
+from apps.solicitudes.services import (
+    listar_solicitudes,
+    listar_historial_usuario,
+)
 
 from apps.usuarios.roles import (
     ROL_ADMINISTRADOR,
@@ -108,9 +112,19 @@ def login_page(request):
     return render(request, "login.html")
 
 
-@requiere_sesion
+@roles_requeridos(ROL_USUARIO)
 def historial(request):
-    return render(request, "historial.html")
+    usuario_id = request.session.get("usuario_id")
+
+    registros = listar_historial_usuario(usuario_id)
+
+    return render(
+        request,
+        "historial.html",
+        {
+            "registros": registros,
+        },
+    )
 
 
 @roles_requeridos(ROL_ADMINISTRADOR)

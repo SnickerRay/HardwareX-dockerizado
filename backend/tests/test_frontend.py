@@ -13,6 +13,7 @@ from apps.solicitudes.views import (
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+HISTORIAL_TEMPLATE = BASE_DIR / "frontend" / "templates" / "historial.html"
 LOGIN_TEMPLATE = BASE_DIR / "frontend" / "templates" / "login.html"
 EQUIPOS_TEMPLATE = BASE_DIR / "frontend" / "templates" / "equipos.html"
 TECNICOS_TEMPLATE = BASE_DIR / "frontend" / "templates" / "tecnicos_admin.html"
@@ -289,3 +290,35 @@ class TestTechnicianFrontend(SimpleTestCase):
             reverse("inicio"),
             fetch_redirect_response=False,
         )
+
+
+class TestHistorialUsuarioFrontend(SimpleTestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.html = HISTORIAL_TEMPLATE.read_text(encoding="utf-8")
+
+    def test_historial_recibe_registros_reales(self):
+        self.assertIn("{% for registro in registros %}", self.html)
+        self.assertIn("registro.id_solicitud", self.html)
+        self.assertIn("registro.equipo_codigo", self.html)
+        self.assertIn("registro.tipo_falla", self.html)
+        self.assertIn("registro.tecnico", self.html)
+        self.assertIn("registro.estado_label", self.html)
+
+    def test_boton_generar_reporte_regresa_al_dashboard(self):
+        self.assertIn(
+            'href="{% url \'inicio\' %}"',
+            self.html,
+        )
+        self.assertIn("+ Generar reporte", self.html)
+
+    def test_historial_tiene_estado_vacio(self):
+        self.assertIn('id="empty-state"', self.html)
+        self.assertIn("Sin registros realizados", self.html)
+
+    def test_historial_no_contiene_registros_ficticios(self):
+        self.assertNotIn("Juan Doe", self.html)
+        self.assertNotIn("2023", self.html)
+        self.assertNotIn("Workstation HP", self.html)

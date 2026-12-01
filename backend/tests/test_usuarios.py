@@ -12,7 +12,7 @@ from django.test import (
     override_settings,
 )
 
-from config.views import inicio
+from config.views import inicio, historial
 from contextlib import nullcontext
 from apps.usuarios.models import ConsentimientoTratamiento, Usuario
 from apps.usuarios.roles import ROL_ADMINISTRADOR, ROL_USUARIO, ROL_TECNICO
@@ -890,3 +890,96 @@ class TestPerfilView(SimpleTestCase):
 
         mock_get.assert_called_once_with(8)
 
+
+class TestHistorialUsuario(SimpleTestCase):
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    @patch("config.views.listar_historial_usuario")
+    @patch("config.views.render")
+    def test_usuario_autenticado_consulta_su_propio_historial(
+        self,
+        mock_render,
+        mock_listar,
+    ):
+        registros = [
+            {
+                "id_solicitud": 15,
+                "equipo_codigo": "EQ-001",
+                "tipo_equipo": "Portátil",
+                "tipo_falla": "hardware",
+                "tecnico": "Técnico de prueba",
+                "estado": "pendiente",
+                "estado_label": "Pendiente",
+                "estado_clase": "badge-pendiente",
+            }
+        ]
+        mock_listar.return_value = registros
+        mock_render.return_value = HttpResponse(status=200)
+
+        request = add_session(self.factory.get("/historial/"))
+        request.session["usuario_id"] = 25
+        request.session["usuario_rol"] = ROL_USUARIO
+
+        response = historial(request)
+
+        self.assertEqual(response.status_code, 200)
+        mock_listar.assert_called_once_with(25)
+
+        render_request, template, context = mock_render.call_args.args
+
+        self.assertIs(render_request, request)
+        self.assertEqual(template, "historial.html")
+        self.assertEqual(context["registros"], registros)
+
+
+    @patch("config.views.render")
+    @patch("config.views.listar_historial_usuario", return_value=[])
+    def test_usuario_sin_solicitudes_recibe_lista_vacia(
+        self,
+        mock_listar,
+        mock_render,
+    ):
+        mock_render.return_value = HttpResponse(status=200)
+
+        request = add_session(self.factory.get("/historial/"))
+        request.session["usuario_id"] = 25
+        request.session["usuario_rol"] = ROL_USUARIO
+
+        response = historial(request)
+
+        self.assertEqual(response.status_code, 200)
+        mock_listar.assert_called_once_with(25)
+
+        context = mock_render.call_args.args[2]
+        self.assertEqual(context["registros"], [])
+
+
+    def test_visitante_no_puede_acceder_al_historial(self):
+        request = add_session(self.factory.get("/historial/"))
+
+        response = historial(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/usuarios/login/")
+
+    def test_administrador_no_puede_acceder_al_historial_usuario(self):
+        request = add_session(self.factory.get("/historial/"))
+        request.session["usuario_id"] = 1
+        request.session["usuario_rol"] = ROL_ADMINISTRADOR
+
+        response = historial(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/admin-home/")
+
+    def test_tecnico_no_puede_acceder_al_historial_usuario(self):
+        request = add_session(self.factory.get("/historial/"))
+        request.session["usuario_id"] = 20
+        request.session["usuario_rol"] = ROL_TECNICO
+
+        response = historial(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/tecnico/")
