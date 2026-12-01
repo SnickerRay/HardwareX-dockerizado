@@ -80,17 +80,17 @@ def requiere_sesion(vista):
 
 
 def inicio(request):
-    # Conserva la página pública para visitantes.
-    # Los usuarios autenticados de otros roles van a su pantalla correspondiente.
-    if request.session.get("usuario_id"):
+    """Muestra el dashboard únicamente a usuarios autenticados."""
+    usuario_id = request.session.get("usuario_id")
+    rol = request.session.get("usuario_rol")
 
-        rol = request.session.get("usuario_rol")
+    # Los visitantes y las sesiones inválidas deben iniciar sesión.
+    if not usuario_id or rol not in ROLES_VALIDOS:
+        return redirect("login")
 
-        if rol not in ROLES_VALIDOS:
-            return redirect("login")
-
-        if rol != ROL_USUARIO:
-            return destino_por_rol(request)
+    # Cada rol debe acceder a su propio panel.
+    if rol != ROL_USUARIO:
+        return destino_por_rol(request)
 
     equipos = listar_equipos()
 

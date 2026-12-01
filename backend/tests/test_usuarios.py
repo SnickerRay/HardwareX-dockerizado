@@ -81,6 +81,14 @@ class TestLoginView(SimpleTestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(response.url, url)
 
+    def test_index_sin_sesion_redirige_al_login(self):
+        request = add_session(self.factory.get("/"))
+
+        response = inicio(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/usuarios/login/")
+
     @patch("config.views.listar_equipos", return_value=[])
     @patch("config.views.render")
     def test_index_autenticado_renderiza_index_para_usuario(
