@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Usuario(models.Model):
@@ -18,3 +19,23 @@ class Usuario(models.Model):
 
     def __str__(self):
         return self.nombre_usuario
+class ConsentimientoTratamiento(models.Model):
+    id_consentimiento = models.AutoField(primary_key=True)
+    id_usuario = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        db_column="id_usuario_fk",
+        related_name="consentimientos",
+    )
+    aceptado = models.BooleanField()
+    fecha_aceptacion = models.DateTimeField(default=timezone.now)
+    version_politica = models.CharField(max_length=20)
+    class Meta:
+        managed = False
+        db_table = "consentimiento_tratamiento"
+
+    def __str__(self):
+        return (
+            f"Consentimiento {self.id_consentimiento} "
+            f"- Usuario {self.id_usuario_id}"
+        )

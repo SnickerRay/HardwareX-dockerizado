@@ -17,6 +17,7 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/migrations_seed.sql:/docker-entrypoint-initdb.d/02-migrations.sql:ro
       - ./database/03-seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+      - ./database/04-consentimiento-tratamiento.sql:/docker-entrypoint-initdb.d/04-consentimiento-tratamiento.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s

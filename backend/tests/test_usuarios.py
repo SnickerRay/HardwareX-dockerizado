@@ -13,7 +13,8 @@ from django.test import (
 )
 
 from config.views import inicio
-from apps.usuarios.models import Usuario
+from contextlib import nullcontext
+from apps.usuarios.models import ConsentimientoTratamiento, Usuario
 from apps.usuarios.roles import ROL_ADMINISTRADOR, ROL_USUARIO, ROL_TECNICO
 from apps.usuarios.views import (
     LoginView,
@@ -386,6 +387,7 @@ class TestRegisterView(SimpleTestCase):
             "email": "juan@example.com",
             "fecha_nacimiento": "2005-05-20",
             "clave": "Password123",
+            "acepta_tratamiento": "1",
         }
 
     @patch("apps.usuarios.views.render")
@@ -401,18 +403,40 @@ class TestRegisterView(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         mock_render.assert_called_once()
 
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.Usuario.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.filter")
+    def test_register_rechaza_registro_sin_consentimiento(
+        self,
+        mock_filter,
+        mock_create,
+        mock_render,
+    ):
+        datos = self.data.copy()
+        datos.pop("acepta_tratamiento")
+
+        request = self.factory.post(
+            "/usuarios/register/",
+            data=datos,
+        )
+
+        mock_render.return_value = HttpResponse(status=200)
+
+        response = RegisterView.as_view()(request)
+
+        self.assertEqual(response.status_code, 200)
+        mock_render.assert_called_once()
+
         args, kwargs = mock_render.call_args
 
-        self.assertEqual(args[1], "login.html")
-        self.assertEqual(
-            args[2],
-            {
-                "error_registro": (
-                    "Todos los campos son obligatorios."
-                )
-            },
+        self.assertIn(
+            "Debes aceptar la política de tratamiento",
+            args[2]["error_registro"],
         )
-        self.assertEqual(args[0]._request, request)
+
+        mock_filter.assert_not_called()
+        mock_create.assert_not_called()
+
 
     @patch("apps.usuarios.views.render")
     @patch("apps.usuarios.views.Usuario.objects.filter")
@@ -510,7 +534,32 @@ class TestRegisterView(SimpleTestCase):
             data=self.data,
         )
 
-        response = RegisterView.as_view()(request)
+        with patch(
+            "apps.usuarios.views.transaction.atomic",
+            return_value=nullcontext(),
+        ):
+            with patch(
+                "apps.usuarios.views.ConsentimientoTratamiento.objects.create"
+            ) as mock_consent_create:
+                response = RegisterView.as_view()(request)
+
+        mock_consent_create.assert_called_once()
+
+        datos_consentimiento = mock_consent_create.call_args.kwargs
+
+        self.assertIs(
+            datos_consentimiento["id_usuario"],
+            mock_create.return_value,
+        )
+        self.assertTrue(datos_consentimiento["aceptado"])
+        self.assertEqual(
+            datos_consentimiento["version_politica"],
+            "1.0",
+        )
+        self.assertIsInstance(
+            datos_consentimiento["fecha_aceptacion"],
+            datetime.datetime,
+        )
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
@@ -558,6 +607,57 @@ class TestRegisterView(SimpleTestCase):
         )
 
     @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.ConsentimientoTratamiento.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.create")
+    @patch("apps.usuarios.views.Usuario.objects.filter")
+    def test_register_muestra_error_si_falla_guardar_consentimiento(
+        self,
+        mock_filter,
+        mock_usuario_create,
+        mock_consentimiento_create,
+        mock_render,
+    ):
+        query = Mock()
+        query.exists.return_value = False
+
+        mock_filter.return_value = query
+
+        mock_consentimiento_create.side_effect = Exception(
+            "Consent DB error"
+        )
+        mock_render.return_value = HttpResponse(status=200)
+
+        request = self.factory.post(
+            "/usuarios/register/",
+            data=self.data,
+        )
+
+        with patch(
+            "apps.usuarios.views.transaction.atomic",
+            return_value=nullcontext(),
+        ):
+            response = RegisterView.as_view()(request)
+
+        self.assertEqual(response.status_code, 200)
+        mock_render.assert_called_once()
+
+        args, kwargs = mock_render.call_args
+
+        self.assertEqual(args[1], "login.html")
+        self.assertEqual(
+            args[2],
+            {
+                "error_registro": (
+                    "No fue posible completar el registro. "
+                    "Inténtalo nuevamente."
+                )
+            },
+        )
+
+        mock_usuario_create.assert_called_once()
+        mock_consentimiento_create.assert_called_once()
+
+    @patch("apps.usuarios.views.render")
     @patch("apps.usuarios.views.Usuario.objects.filter")
     @patch("apps.usuarios.views.Usuario.objects.create")
     def test_register_muestra_error_generico_si_falla_la_base_de_datos(
@@ -578,7 +678,11 @@ class TestRegisterView(SimpleTestCase):
             data=self.data,
         )
 
-        response = RegisterView.as_view()(request)
+        with patch(
+            "apps.usuarios.views.transaction.atomic",
+            return_value=nullcontext(),
+        ):
+            response = RegisterView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
         mock_render.assert_called_once()

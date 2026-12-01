@@ -11,10 +11,13 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 
+from django.db import transaction
+from django.utils import timezone
+
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Usuario
+from .models import ConsentimientoTratamiento, Usuario
 from .services import (
     autenticar_usuario,
     obtener_usuario,
@@ -35,6 +38,8 @@ logger = logging.getLogger(__name__)
 
 MAX_INTENTOS_LOGIN = 3
 TIEMPO_BLOQUEO_LOGIN = 15 * 60
+
+VERSION_POLITICA_TRATAMIENTO = "1.0"
 
 
 # ==========================================
@@ -403,6 +408,23 @@ class RegisterView(APIView):
                 },
             )
 
+
+        # VALIDAR CONSENTIMIENTO DE TRATAMIENTO DE DATOS
+
+        acepta_tratamiento = request.POST.get("acepta_tratamiento")
+
+        if acepta_tratamiento != "1":
+            return render(
+                request,
+                "login.html",
+                {
+                    "error_registro": (
+                        "Debes aceptar la política de tratamiento "
+                        "de datos personales para registrarte."
+                    )
+                },
+            )
+
         # VALIDAR Y GUARDAR USUARIO
 
         try:
@@ -431,18 +453,27 @@ class RegisterView(APIView):
                     },
                 )
 
-            # Guardar usuario con contraseña hasheada.
+        # CREAR USUARIO Y CONSENTIMIENTO ATOMICAMENTE
 
-            Usuario.objects.create(
-                nombres=nombres,
-                apellidos=apellidos,
-                numero_tel=numero_tel,
-                nombre_usuario=nombre_usuario,
-                email=email,
-                fecha_nacimiento=fecha_nacimiento,
-                clave=make_password(clave),
-                id_rol_fk=ROL_USUARIO,
-            )
+            with transaction.atomic():
+
+                usuario = Usuario.objects.create(
+                    nombres=nombres,
+                    apellidos=apellidos,
+                    numero_tel=numero_tel,
+                    nombre_usuario=nombre_usuario,
+                    email=email,
+                    fecha_nacimiento=fecha_nacimiento,
+                    clave=make_password(clave),
+                    id_rol_fk=ROL_USUARIO,
+                )
+
+                ConsentimientoTratamiento.objects.create(
+                    id_usuario=usuario,
+                    aceptado=True,
+                    fecha_aceptacion=timezone.now(),
+                    version_politica=VERSION_POLITICA_TRATAMIENTO,
+                )
 
         except Exception:
             logger.exception(
