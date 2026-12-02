@@ -95,7 +95,7 @@
                 </div>
 
                 <div class="inventory-table-container">
-                    <table class="inventory-table">
+                    <table class="inventory-table {% if es_administrador %}inventory-table-admin{% else %}inventory-table-technician{% endif %}">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -129,32 +129,43 @@
                                     {% if es_administrador %}
                                         <td class="inventory-actions">
                                             {% if pieza.estado != "desechada" %}
-                                                <button
-                                                    type="button"
-                                                    class="btn secondary btn-editar-pieza"
-                                                    data-id="{{ pieza.id_pieza }}"
-                                                    data-modelo="{{ pieza.id_modelo_fk_id }}"
-                                                    data-serie="{{ pieza.numero_serie|default:'' }}"
-                                                    data-estado="{{ pieza.estado }}">
-                                                    <i class="fa-solid fa-pen"></i>
-                                                    Editar
-                                                </button>
+                                                <details class="inventory-action-menu">
+                                                    <summary
+                                                        class="inventory-action-trigger"
+                                                        aria-label="Acciones de la pieza {{ pieza.id_pieza }}"
+                                                        title="Ver acciones">
+                                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                                    </summary>
 
-                                                <form
-                                                    method="POST"
-                                                    action="{% url 'gestionar_pieza' %}"
-                                                    class="form-baja-pieza">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="accion" value="baja">
-                                                    <input type="hidden" name="id_pieza" value="{{ pieza.id_pieza }}">
+                                                    <div class="inventory-action-dropdown">
+                                                        <button
+                                                            type="button"
+                                                            class="inventory-action-item btn-editar-pieza"
+                                                            data-id="{{ pieza.id_pieza }}"
+                                                            data-modelo="{{ pieza.id_modelo_fk_id }}"
+                                                            data-serie="{{ pieza.numero_serie|default:'' }}"
+                                                            data-estado="{{ pieza.estado }}">
+                                                            <i class="fa-solid fa-pen"></i>
+                                                            Editar pieza
+                                                        </button>
 
-                                                    <button type="submit" class="btn secondary">
-                                                        <i class="fa-solid fa-box-archive"></i>
-                                                        Dar de baja
-                                                    </button>
-                                                </form>
+                                                        <form
+                                                            method="POST"
+                                                            action="{% url 'gestionar_pieza' %}"
+                                                            class="form-baja-pieza">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="accion" value="baja">
+                                                            <input type="hidden" name="id_pieza" value="{{ pieza.id_pieza }}">
+
+                                                            <button type="submit" class="inventory-action-item danger">
+                                                                <i class="fa-solid fa-box-archive"></i>
+                                                                Dar de baja
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </details>
                                             {% else %}
-                                                <span>Sin acciones</span>
+                                                <span class="inventory-no-actions">Sin acciones</span>
                                             {% endif %}
                                         </td>
                                     {% endif %}
@@ -174,22 +185,31 @@
     </div>
 
     {% if es_administrador %}
+
         <!-- Modal para agregar pieza -->
         <div id="modalAgregarPieza" class="modal-overlay hidden">
-            <div class="modal">
-                <div class="modal-header">
+            <div class="modal inventory-modal">
+                <div class="modal-header inventory-modal-header">
                     <h2>Registrar pieza</h2>
-                    <button type="button" class="modal-close" data-cerrar-modal="modalAgregarPieza">
+                    <button
+                        type="button"
+                        class="modal-close"
+                        data-cerrar-modal="modalAgregarPieza"
+                        aria-label="Cerrar modal">
                         &times;
                     </button>
                 </div>
 
-                <div class="modal-body">
-                    <form method="POST" action="{% url 'gestionar_pieza' %}">
+                <div class="modal-body inventory-modal-body">
+                    <form
+                        method="POST"
+                        action="{% url 'gestionar_pieza' %}"
+                        class="inventory-form-grid">
+
                         {% csrf_token %}
                         <input type="hidden" name="accion" value="agregar">
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field inventory-field-full">
                             <label for="agregar_modelo">Modelo de pieza</label>
                             <select id="agregar_modelo" name="id_modelo" required>
                                 <option value="">Selecciona un modelo</option>
@@ -203,16 +223,17 @@
                             </select>
                         </div>
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field">
                             <label for="agregar_serie">Número de serie</label>
                             <input
                                 type="text"
                                 id="agregar_serie"
                                 name="numero_serie"
-                                maxlength="100">
+                                maxlength="100"
+                                placeholder="Ingresa el número de serie">
                         </div>
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field">
                             <label for="agregar_estado">Estado</label>
                             <select id="agregar_estado" name="estado" required>
                                 {% for valor, etiqueta in estados_pieza %}
@@ -221,9 +242,16 @@
                             </select>
                         </div>
 
-                        <div class="form-actions">
-                            <button type="submit" class="btn primary">Guardar pieza</button>
-                            <button type="button" class="btn secondary" data-cerrar-modal="modalAgregarPieza">
+                        <div class="form-actions inventory-form-actions">
+                            <button type="submit" class="btn primary inventory-submit">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Guardar pieza
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn secondary inventory-cancel"
+                                data-cerrar-modal="modalAgregarPieza">
                                 Cancelar
                             </button>
                         </div>
@@ -234,21 +262,29 @@
 
         <!-- Modal para actualizar pieza -->
         <div id="modalActualizarPieza" class="modal-overlay hidden">
-            <div class="modal">
-                <div class="modal-header">
+            <div class="modal inventory-modal">
+                <div class="modal-header inventory-modal-header">
                     <h2>Actualizar pieza</h2>
-                    <button type="button" class="modal-close" data-cerrar-modal="modalActualizarPieza">
+                    <button
+                        type="button"
+                        class="modal-close"
+                        data-cerrar-modal="modalActualizarPieza"
+                        aria-label="Cerrar modal">
                         &times;
                     </button>
                 </div>
 
-                <div class="modal-body">
-                    <form method="POST" action="{% url 'gestionar_pieza' %}">
+                <div class="modal-body inventory-modal-body">
+                    <form
+                        method="POST"
+                        action="{% url 'gestionar_pieza' %}"
+                        class="inventory-form-grid">
+
                         {% csrf_token %}
                         <input type="hidden" name="accion" value="actualizar">
                         <input type="hidden" name="id_pieza" id="actualizar_id_pieza">
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field inventory-field-full">
                             <label for="actualizar_modelo">Modelo de pieza</label>
                             <select id="actualizar_modelo" name="id_modelo" required>
                                 <option value="">Selecciona un modelo</option>
@@ -262,16 +298,17 @@
                             </select>
                         </div>
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field">
                             <label for="actualizar_serie">Número de serie</label>
                             <input
                                 type="text"
                                 id="actualizar_serie"
                                 name="numero_serie"
-                                maxlength="100">
+                                maxlength="100"
+                                placeholder="Ingresa el número de serie">
                         </div>
 
-                        <div class="form-row">
+                        <div class="form-row inventory-form-field">
                             <label for="actualizar_estado">Estado</label>
                             <select id="actualizar_estado" name="estado" required>
                                 {% for valor, etiqueta in estados_pieza %}
@@ -280,9 +317,16 @@
                             </select>
                         </div>
 
-                        <div class="form-actions">
-                            <button type="submit" class="btn primary">Guardar cambios</button>
-                            <button type="button" class="btn secondary" data-cerrar-modal="modalActualizarPieza">
+                        <div class="form-actions inventory-form-actions">
+                            <button type="submit" class="btn primary inventory-submit">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Guardar cambios
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn secondary inventory-cancel"
+                                data-cerrar-modal="modalActualizarPieza">
                                 Cancelar
                             </button>
                         </div>
@@ -290,6 +334,7 @@
                 </div>
             </div>
         </div>
+
     {% endif %}
 
     <script src="{% static 'js/admin.js' %}"></script>

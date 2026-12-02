@@ -584,6 +584,367 @@
     filter: drop-shadow(0 0 18px rgba(53,217,255,.12));
 }
 
+
+/* ==========================================
+   INVENTARIO DE PIEZAS - TABLA
+   ========================================== */
+
+.inventory-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #d6e5f5;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.inventory-table {
+    width: 100%;
+    min-width: 1050px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 17px 12px;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.inventory-table thead th {
+    background: #102746;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    border-bottom: 2px solid #35baf5;
+}
+
+.inventory-table tbody td {
+    color: #263b56;
+    font-size: 0.84rem;
+    border-bottom: 1px solid #8bcdf2;
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-table tbody tr:hover {
+    background: #f0f8ff;
+}
+
+.inventory-table-admin th:nth-child(1),
+.inventory-table-admin td:nth-child(1) { width: 6%; }
+
+.inventory-table-admin th:nth-child(2),
+.inventory-table-admin td:nth-child(2) { width: 16%; }
+
+.inventory-table-admin th:nth-child(3),
+.inventory-table-admin td:nth-child(3) { width: 12%; }
+
+.inventory-table-admin th:nth-child(4),
+.inventory-table-admin td:nth-child(4) { width: 12%; }
+
+.inventory-table-admin th:nth-child(5),
+.inventory-table-admin td:nth-child(5) { width: 17%; }
+
+.inventory-table-admin th:nth-child(6),
+.inventory-table-admin td:nth-child(6) { width: 12%; }
+
+.inventory-table-admin th:nth-child(7),
+.inventory-table-admin td:nth-child(7) { width: 13%; }
+
+.inventory-table-admin th:nth-child(8),
+.inventory-table-admin td:nth-child(8) { width: 7%; }
+
+.inventory-table-technician th:nth-child(1),
+.inventory-table-technician td:nth-child(1) { width: 7%; }
+
+.inventory-table-technician th:nth-child(2),
+.inventory-table-technician td:nth-child(2) { width: 19%; }
+
+.inventory-table-technician th:nth-child(3),
+.inventory-table-technician td:nth-child(3) { width: 14%; }
+
+.inventory-table-technician th:nth-child(4),
+.inventory-table-technician td:nth-child(4) { width: 14%; }
+
+.inventory-table-technician th:nth-child(5),
+.inventory-table-technician td:nth-child(5) { width: 19%; }
+
+.inventory-table-technician th:nth-child(6),
+.inventory-table-technician td:nth-child(6) { width: 14%; }
+
+.inventory-table-technician th:nth-child(7),
+.inventory-table-technician td:nth-child(7) { width: 13%; }
+
+/* ==========================================
+   INVENTARIO - MENÚ DE ACCIONES
+   ========================================== */
+
+.inventory-actions {
+    text-align: center !important;
+    overflow: visible !important;
+}
+
+.inventory-action-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.inventory-action-trigger {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid #c5def4;
+    border-radius: 10px;
+    background: #eff7ff;
+    color: #1764a0;
+    font-size: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.inventory-action-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.inventory-action-trigger:hover,
+.inventory-action-menu[open] .inventory-action-trigger {
+    background: #1764a0;
+    color: #ffffff;
+}
+
+.inventory-action-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 100;
+    display: flex;
+    width: 180px;
+    flex-direction: column;
+    padding: 6px;
+    border: 1px solid #d6e5f5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 39, 70, 0.18);
+}
+
+.inventory-action-dropdown form {
+    margin: 0;
+}
+
+.inventory-action-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #263b56;
+    font-size: 0.83rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.inventory-action-item:hover {
+    background: #edf6ff;
+}
+
+.inventory-action-item.danger {
+    color: #c0394b;
+}
+
+.inventory-action-item.danger:hover {
+    background: #fff0f1;
+}
+
+.inventory-no-actions {
+    color: #8292a8;
+    font-size: 0.78rem;
+}
+
+
+
+/* ==========================================
+   MODALES DE INVENTARIO DE PIEZAS
+   ========================================== */
+
+.inventory-modal {
+    width: min(720px, 100%);
+    max-width: 720px;
+    background: #102746;
+    color: #f8fafc;
+    border: 1px solid #315477;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.inventory-modal-header {
+    padding: 24px 30px;
+    background: #0b1d35;
+    border-bottom: 1px solid #315477;
+}
+
+.inventory-modal-header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.inventory-modal .modal-close {
+    color: #ffffff;
+    font-size: 28px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+}
+
+.inventory-modal .modal-close:hover {
+    background: #203e60;
+}
+
+.inventory-modal-body {
+    padding: 30px;
+}
+
+.inventory-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+}
+
+.inventory-form-field {
+    min-width: 0;
+    margin: 0;
+    gap: 10px;
+}
+
+.inventory-field-full {
+    grid-column: 1 / -1;
+}
+
+.inventory-form-field label {
+    color: #dbeafe;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.inventory-form-field input,
+.inventory-form-field select {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 15px;
+    border: 1px solid #6d91b5;
+    border-radius: 11px;
+    background: #f8fbff;
+    color: #172b4d;
+    font-size: 1rem;
+    font-weight: 500;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.inventory-form-field select {
+    cursor: pointer;
+}
+
+.inventory-form-field input:focus,
+.inventory-form-field select:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.inventory-form-field input::placeholder {
+    color: #718096;
+}
+
+.inventory-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding-top: 24px;
+    border-top: 1px solid #315477;
+}
+
+.inventory-form-actions button {
+    min-width: 170px;
+    min-height: 48px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inventory-form-actions .inventory-submit {
+    background: #1685c5;
+    border: 1px solid #38bdf8;
+    color: #ffffff;
+}
+
+.inventory-form-actions .inventory-submit:hover {
+    background: #0875b5;
+}
+
+.inventory-form-actions .inventory-cancel {
+    background: #203e60;
+    border: 1px solid #547493;
+    color: #ffffff;
+}
+
+.inventory-form-actions .inventory-cancel:hover {
+    background: #315477;
+}
+
+@media (max-width: 600px) {
+    .inventory-modal-body {
+        padding: 22px 18px;
+    }
+
+    .inventory-modal-header {
+        padding: 20px;
+    }
+
+    .inventory-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-field-full,
+    .inventory-form-actions {
+        grid-column: 1;
+    }
+
+    .inventory-form-actions {
+        flex-direction: column;
+    }
+
+    .inventory-form-actions button {
+        width: 100%;
+    }
+}
+
+
+/* Evita que las filas se compriman en pantallas pequeñas */
+@media (max-width: 1100px) {
+    .inventory-table-container {
+        overflow-x: auto;
+    }
+}
+
+
 .technician-avatar-placeholder svg { display: block; width: 100%; height: 100%; }
 .technician-avatar-placeholder circle:first-child { fill: rgba(53,217,255,.1); stroke: rgba(53,217,255,.35); stroke-width: 1.5; }
 .technician-avatar-placeholder .avatar-person { fill: #aab7d4; }
