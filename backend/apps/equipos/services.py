@@ -11,6 +11,17 @@ def listar_equipos():
         .order_by("codigo")
     )
 
+def listar_equipos_operativos():
+    return (
+        Equipo.objects
+        .filter(estado_general="operativo")
+        .select_related(
+            "id_tipo_equipo_fk",
+            "id_ubicacion_fk"
+        )
+        .order_by("codigo")
+    )
+
 
 def obtener_equipo(id_equipo):
 

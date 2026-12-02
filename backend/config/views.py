@@ -4,9 +4,11 @@ from django.shortcuts import redirect, render
 
 from apps.equipos.services import (
     listar_equipos,
+    listar_equipos_operativos,
     listar_tipos_equipo,
     listar_ubicaciones,
 )
+
 from apps.usuarios.services import listar_tecnicos
 from apps.reportes.services import listar_reportes
 
@@ -96,7 +98,7 @@ def inicio(request):
     if rol != ROL_USUARIO:
         return destino_por_rol(request)
 
-    equipos = listar_equipos()
+    equipos = listar_equipos_operativos()
 
     return render(
         request,
@@ -140,9 +142,8 @@ def historial_admin(request):
     return render(request, "historial_admin.html")
 
 
-@requiere_sesion
 def equipos(request):
-    lista_equipos = listar_equipos()
+    lista_equipos = listar_equipos_operativos()
 
     return render(
         request,
