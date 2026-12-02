@@ -39,7 +39,7 @@ identifica a continuación:
   Adriana Buitrago Luis   aluciabl10@gmail.com            3222216876
 
   Tania Alejandra         taniacastiblanco208@gmail.com   3208490375
-  Castiblanco Valencia                                    
+  Castiblanco Valencia
   -------------------------------------------------------------------------------
 
 Para efectos de esta política, estos son los contactos de atención

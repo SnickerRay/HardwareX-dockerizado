@@ -95,4 +95,29 @@ def iniciar_sesion_unica(request, usuario):
         # Guarda la sesión dentro de la transacción.
         request.session.save()
 
-    return True
+        return True
+
+
+def revocar_sesiones_usuario(usuario):
+    """
+    Invalida todas las sesiones activas de un usuario.
+    """
+    if settings.SESSION_ENGINE.endswith("signed_cookies"):
+        return
+
+    sesiones_activas = Session.objects.filter(
+        expire_date__gt=timezone.now()
+    )
+
+    sesiones_revocadas = []
+
+    for sesion in sesiones_activas.iterator():
+        datos = sesion.get_decoded()
+
+        if str(datos.get("usuario_id")) == str(usuario.id_usuario):
+            sesiones_revocadas.append(sesion.session_key)
+
+    if sesiones_revocadas:
+        Session.objects.filter(
+            session_key__in=sesiones_revocadas
+        ).delete()

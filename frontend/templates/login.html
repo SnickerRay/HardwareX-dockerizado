@@ -40,6 +40,11 @@
                         Mostrar contraseña
                     </label>
 
+                    <p class="password-recovery-link">
+                        <a href="{% url 'password_reset_request' %}">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </p>
                     <button class="primary-button" type="submit">Iniciar sesión</button>
                     {% if error %}
                     <p class="form-message error-message" role="alert">{{ error }}</p>

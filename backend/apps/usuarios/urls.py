@@ -5,6 +5,8 @@ from .views import (
     LogoutView,
     PerfilView,
     RegisterView,
+    password_reset_request,
+    password_reset_confirm,
 )
 
 
@@ -38,6 +40,23 @@ urlpatterns = (
         "logout/",
         LogoutView.as_view(),
         name="logout"
+    ),
+
+
+    # ==========================================
+    # RECUPERACIÓN DE CONTRASEÑA
+    # ==========================================
+
+    path(
+        "password-reset/",
+        password_reset_request,
+        name="password_reset_request",
+    ),
+
+    path(
+        "password-reset/<str:token>/",
+        password_reset_confirm,
+        name="password_reset_confirm",
     ),
 
     # ==========================================

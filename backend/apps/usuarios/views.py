@@ -11,6 +11,12 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 
+from django.contrib.auth.password_validation import validate_password
+from django.core import signing
+from django.core.mail import send_mail
+from django.urls import reverse
+from django.utils.crypto import constant_time_compare
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -19,6 +25,7 @@ from rest_framework.views import APIView
 
 from .models import ConsentimientoTratamiento, Usuario
 from .services import (
+    revocar_sesiones_usuario,
     autenticar_usuario,
     obtener_usuario,
     iniciar_sesion_unica,
@@ -45,6 +52,219 @@ VERSION_POLITICA_TRATAMIENTO = "1.0"
 # ==========================================
 # LOGIN
 # ==========================================
+
+
+# ==========================================
+# RECUPERACIÓN DE CONTRASEÑA
+# ==========================================
+
+PASSWORD_RESET_SALT = "hardwarex.password-reset"
+
+MAX_SOLICITUDES_RECUPERACION = 3
+TIEMPO_BLOQUEO_RECUPERACION = 15 * 60
+
+
+def _puede_solicitar_recuperacion(email, ip):
+    identificador = f"{ip}:{email.lower().strip()}"
+
+    identificador_hash = hashlib.sha256(
+        identificador.encode("utf-8")
+    ).hexdigest()
+
+    clave_cache = f"password_reset_{identificador_hash}"
+
+    if cache.add(
+        clave_cache,
+        1,
+        timeout=TIEMPO_BLOQUEO_RECUPERACION,
+    ):
+        return True
+
+    try:
+        solicitudes = cache.incr(clave_cache)
+    except ValueError:
+        cache.set(
+            clave_cache,
+            1,
+            timeout=TIEMPO_BLOQUEO_RECUPERACION,
+        )
+        return True
+
+    if solicitudes <= MAX_SOLICITUDES_RECUPERACION:
+        cache.touch(
+            clave_cache,
+            timeout=TIEMPO_BLOQUEO_RECUPERACION,
+        )
+        return True
+
+    return False
+
+def password_reset_request(request):
+    mensaje = (
+        "Si el correo está registrado, recibirás un enlace "
+        "para restablecer tu contraseña."
+    )
+
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip()
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            # La respuesta es idéntica para evitar revelar cuentas.
+            return render(
+                request,
+                "password_reset_request.html",
+                {"mensaje": mensaje, "enviado": True},
+            )
+
+        ip = request.META.get("REMOTE_ADDR", "desconocida")
+
+        if not _puede_solicitar_recuperacion(email, ip):
+            return render(
+                request,
+                "password_reset_request.html",
+                {"mensaje": mensaje, "enviado": True},
+            )
+
+        usuario = Usuario.objects.filter(email__iexact=email).first()
+
+        if usuario:
+            token = signing.dumps(
+                {
+                    "uid": usuario.id_usuario,
+                    "password_hash": usuario.clave,
+                },
+                salt=PASSWORD_RESET_SALT,
+            )
+
+            url = request.build_absolute_uri(
+                reverse(
+                    "password_reset_confirm",
+                    kwargs={"token": token},
+                )
+            )
+
+            asunto = "Restablecimiento de contraseña - HardwareX"
+            contenido = (
+                f"Hola {usuario.nombres},\n\n"
+                "Recibimos una solicitud para restablecer tu contraseña.\n\n"
+                f"Usa este enlace para crear una nueva contraseña:\n{url}\n\n"
+                "El enlace vence en 30 minutos y solo puede utilizarse "
+                "una vez.\n\n"
+                "Si no solicitaste este cambio, ignora este mensaje.\n\n"
+                "Equipo HardwareX"
+            )
+
+            try:
+                send_mail(
+                    asunto,
+                    contenido,
+                    None,
+                    [usuario.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                logger.exception(
+                    "No fue posible enviar el correo de recuperación."
+                )
+
+        return render(
+            request,
+            "password_reset_request.html",
+            {"mensaje": mensaje, "enviado": True},
+        )
+
+    return render(request, "password_reset_request.html")
+
+
+def password_reset_confirm(request, token):
+    try:
+        datos = signing.loads(
+            token,
+            salt=PASSWORD_RESET_SALT,
+            max_age=1800,
+        )
+
+        usuario = Usuario.objects.get(id_usuario=datos["uid"])
+
+        token_valido = constant_time_compare(
+            usuario.clave,
+            datos["password_hash"],
+        )
+
+    except (
+        signing.BadSignature,
+        signing.SignatureExpired,
+        Usuario.DoesNotExist,
+        KeyError,
+        TypeError,
+    ):
+        usuario = None
+        token_valido = False
+
+    if not token_valido:
+        return render(
+            request,
+            "password_reset_confirm.html",
+            {
+                "token_valido": False,
+                "mensaje": (
+                    "El enlace no es válido, ya fue utilizado "
+                    "o ha vencido. Solicita uno nuevo."
+                ),
+            },
+        )
+
+    if request.method == "POST":
+        nueva_clave = request.POST.get("password", "")
+        confirmar_clave = request.POST.get("confirm_password", "")
+
+        if not nueva_clave or not confirmar_clave:
+            error = "Debes completar ambos campos."
+        elif nueva_clave != confirmar_clave:
+            error = "Las contraseñas no coinciden."
+        else:
+            try:
+                validate_password(nueva_clave, user=usuario)
+            except ValidationError as exc:
+                error = " ".join(exc.messages)
+            else:
+                usuario.clave = make_password(nueva_clave)
+                usuario.save(update_fields=["clave"])
+
+                revocar_sesiones_usuario(usuario)
+
+                return render(
+                    request,
+                    "password_reset_confirm.html",
+                    {
+                        "completado": True,
+                        "mensaje": (
+                            "Tu contraseña se actualizó correctamente. "
+                            "Ya puedes iniciar sesión."
+                        ),
+                    },
+                )
+
+        return render(
+            request,
+            "password_reset_confirm.html",
+            {
+                "token_valido": True,
+                "token": token,
+                "error": error,
+            },
+        )
+
+    return render(
+        request,
+        "password_reset_confirm.html",
+        {
+            "token_valido": True,
+            "token": token,
+        },
+    )
 
 class LoginView(APIView):
 

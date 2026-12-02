@@ -14,6 +14,7 @@ from django.test import (
 
 from config.views import inicio, historial
 from contextlib import nullcontext
+from django.core import signing
 from apps.usuarios.models import ConsentimientoTratamiento, Usuario
 from apps.usuarios.roles import ROL_ADMINISTRADOR, ROL_USUARIO, ROL_TECNICO
 from apps.usuarios.views import (
@@ -21,6 +22,8 @@ from apps.usuarios.views import (
     LogoutView,
     PerfilView,
     RegisterView,
+    password_reset_request,
+    password_reset_confirm,
 )
 
 
@@ -983,3 +986,132 @@ class TestHistorialUsuario(SimpleTestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/tecnico/")
+
+class TestRecuperacionContrasena(SimpleTestCase):
+
+    def setUp(self):
+        self.factory = RequestFactory()
+        self.usuario = Usuario(
+            id_usuario=999,
+            nombres="Usuario Prueba",
+            apellidos="Pruebas",
+            email="prueba@example.com",
+            clave="hash-anterior",
+            nombre_usuario="usuario_prueba",
+            id_rol_fk=2,
+        )
+        self.usuario.save = Mock()
+
+    def crear_token(self):
+        return signing.dumps(
+            {
+                "uid": self.usuario.id_usuario,
+                "password_hash": self.usuario.clave,
+            },
+            salt="hardwarex.password-reset",
+        )
+
+    @patch("apps.usuarios.views.render")
+    def test_token_invalido_muestra_error(self, mock_render):
+        mock_render.return_value = HttpResponse(status=200)
+
+        request = self.factory.get("/usuarios/password-reset/token-falso/")
+
+        response = password_reset_confirm(request, "token-falso")
+
+        self.assertEqual(response.status_code, 200)
+
+        contexto = mock_render.call_args.args[2]
+        self.assertFalse(contexto["token_valido"])
+
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.Usuario.objects.get")
+    def test_token_valido_muestra_formulario(
+        self,
+        mock_get,
+        mock_render,
+    ):
+        mock_get.return_value = self.usuario
+        mock_render.return_value = HttpResponse(status=200)
+
+        token = self.crear_token()
+        request = self.factory.get(
+            f"/usuarios/password-reset/{token}/"
+        )
+
+        response = password_reset_confirm(request, token)
+
+        self.assertEqual(response.status_code, 200)
+        mock_get.assert_called_once_with(id_usuario=999)
+
+        contexto = mock_render.call_args.args[2]
+        self.assertTrue(contexto["token_valido"])
+
+    @patch("apps.usuarios.views.revocar_sesiones_usuario")
+    @patch("apps.usuarios.views.validate_password")
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.Usuario.objects.get")
+    def test_cambiar_contrasena_actualiza_hash(
+        self,
+        mock_get,
+        mock_render,
+        mock_validate,
+        mock_revocar,
+    ):
+        mock_get.return_value = self.usuario
+        mock_render.return_value = HttpResponse(status=200)
+
+        token = self.crear_token()
+        nueva_clave = "V3ry-Long!Secure#2026-XY"
+
+        request = self.factory.post(
+            f"/usuarios/password-reset/{token}/",
+            {
+                "password": nueva_clave,
+                "confirm_password": nueva_clave,
+            },
+        )
+
+        response = password_reset_confirm(request, token)
+
+        self.assertEqual(response.status_code, 200)
+        mock_validate.assert_called_once()
+        self.usuario.save.assert_called_once_with(
+            update_fields=["clave"]
+        )
+        self.assertTrue(
+            check_password(nueva_clave, self.usuario.clave)
+
+        )
+
+        mock_revocar.assert_called_once_with(self.usuario)
+
+        contexto = mock_render.call_args.args[2]
+        self.assertTrue(contexto["completado"])
+
+    @patch("apps.usuarios.views.render")
+    @patch("apps.usuarios.views.Usuario.objects.get")
+    def test_token_no_se_puede_reutilizar(
+        self,
+        mock_get,
+        mock_render,
+    ):
+        self.usuario.clave = "hash-anterior"
+        token = self.crear_token()
+
+        mock_get.return_value = self.usuario
+        mock_render.return_value = HttpResponse(status=200)
+
+        # Simulamos que el token ya fue utilizado.
+        self.usuario.clave = "hash-nuevo"
+
+        request = self.factory.get(
+            f"/usuarios/password-reset/{token}/"
+        )
+
+        response = password_reset_confirm(request, token)
+
+        self.assertEqual(response.status_code, 200)
+
+        contexto = mock_render.call_args.args[2]
+        self.assertFalse(contexto["token_valido"])
