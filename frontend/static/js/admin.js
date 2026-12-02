@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const opcion = this.selectedOptions[0];
 
             if (!this.value || !opcion) {
-                inputId.value = '';
+                if (inputId) inputId.value = '';
                 inputCodigo.value = '';
                 inputTipo.value = '';
                 inputFecha.value = '';
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const datos = opcion.dataset;
 
-            inputId.value = this.value;
+            if (inputId) inputId.value = this.value;
             inputCodigo.value = datos.codigo || '';
             inputTipo.value = datos.tipo || '';
             inputFecha.value = datos.fecha || '';
