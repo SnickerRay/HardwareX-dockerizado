@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
@@ -71,6 +72,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field">
                             <label class="field-label" for="register-apellidos">Apellidos</label>
                             <div class="validated-input">
@@ -80,6 +82,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field">
                             <label class="field-label" for="register-telefono">Número de teléfono</label>
                             <div class="validated-input">
@@ -89,6 +92,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field">
                             <label class="field-label" for="register-usuario">Nombre de usuario</label>
                             <div class="validated-input">
@@ -98,6 +102,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field">
                             <label class="field-label" for="register-email">Correo electrónico</label>
                             <div class="validated-input">
@@ -106,6 +111,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field">
                             <label class="field-label" for="register-fecha">Fecha de nacimiento</label>
                             <div class="validated-input">
@@ -114,6 +120,7 @@
                                 <span class="field-validity" aria-hidden="true"></span>
                             </div>
                         </div>
+
                         <div class="register-field register-field-full">
                             <label class="field-label" for="register-password">Contraseña</label>
                             <div class="validated-input">
@@ -123,7 +130,36 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Autorización para el tratamiento de datos personales -->
+                    <div class="data-consent">
+                        <p class="data-consent-title">
+                            Autorización para el tratamiento de datos personales
+                        </p>
+
+                        <p class="data-consent-text">
+                            De conformidad con la Ley 1581 de 2012, autorizo a
+                            HardwareX para recolectar, almacenar y utilizar mis
+                            datos personales con la finalidad de gestionar mi
+                            cuenta y prestar los servicios de la plataforma.
+                        </p>
+
+                        <label class="data-consent-label" for="acepta-tratamiento">
+                            <input
+                                type="checkbox"
+                                id="acepta-tratamiento"
+                                name="acepta_tratamiento"
+                                value="1"
+                                required
+                            >
+                            <span>
+                                He leído y autorizo el tratamiento de mis datos personales.
+                            </span>
+                        </label>
+                    </div>
+
                     <button class="primary-button" type="submit">Registrarse</button>
+
                     {% if error_registro %}
                     <p class="form-message error-message" role="alert">{{ error_registro }}</p>
                     {% endif %}
@@ -139,6 +175,7 @@
                         <p>Regístrate y empieza a gestionar tus equipos.</p>
                         <button class="ghost-button" type="button" id="register">Registro <span aria-hidden="true">→</span></button>
                     </div>
+
                     <div class="overlay-panel overlay-left" inert aria-hidden="true">
                         <span class="overlay-mark" aria-hidden="true">HX</span>
                         <p class="overlay-kicker">Qué bueno verte</p>
@@ -149,8 +186,14 @@
                 </div>
             </div>
         </section>
-        <footer class="auth-footer"><span class="footer-dot"></span> HardwareX · Control y mantenimiento</footer>
+
+        <footer class="auth-footer">
+            <span class="footer-dot"></span>
+            HardwareX · Control y mantenimiento
+        </footer>
     </main>
+
     <script src="{% static 'js/login.js' %}"></script>
 </body>
 </html>
+

@@ -1,4 +1,5 @@
 
+
 import hashlib
 import logging
 import re
@@ -259,6 +260,26 @@ class RegisterView(APIView):
             "clave",
             "",
         ).strip()
+
+        # OBTENER AUTORIZACION DE TRATAMIENTO DE DATOS
+
+        acepta_tratamiento = request.POST.get(
+            "acepta_tratamiento",
+        )
+
+        # VALIDAR AUTORIZACION DE TRATAMIENTO DE DATOS
+
+        if acepta_tratamiento != "1":
+            return render(
+                request,
+                "login.html",
+                {
+                    "error_registro": (
+                        "Debes aceptar el tratamiento de datos personales "
+                        "para completar el registro."
+                    )
+                },
+            )
 
         # VALIDAR CAMPOS
 
@@ -597,7 +618,6 @@ class PerfilView(APIView):
                 status=403
             )
 
-
         usuario = obtener_usuario(usuario_id)
 
         if usuario is None:
@@ -660,7 +680,6 @@ class PerfilView(APIView):
                 "y solo puede contener letras, números, puntos, guiones "
                 "y guiones bajos."
             )
-
 
         # VALIDAR CORREO
 
