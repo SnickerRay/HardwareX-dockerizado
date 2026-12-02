@@ -285,6 +285,288 @@ button { cursor: pointer; }
 .auth-footer { position: absolute; bottom: 20px; color: #74819D; font-size: .75rem; letter-spacing: .04em; }
 .footer-dot { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--mint); box-shadow: 0 0 9px var(--mint); }
 
+
+.policy-register-link {
+    width: 100%;
+    margin: 8px 0 12px;
+    color: #aab6c2;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.policy-register-link a {
+    color: #35b6a4;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.policy-register-link a:hover {
+    color: #65d6c5;
+}
+
+/* Consentimiento de tratamiento de datos en el registro */
+.policy-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    margin: 12px 0 8px;
+    color: #aab6c2;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.policy-consent input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: #35b6a4;
+    cursor: pointer;
+}
+
+.policy-consent label {
+    cursor: pointer;
+}
+
+.policy-consent a {
+    color: #35b6a4;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.policy-consent a:hover {
+    color: #65d6c5;
+}
+
+/* =========================================
+   ASISTENTE DE REGISTRO - HARDWAREX
+   ========================================= */
+
+.register-container form {
+    gap: 0;
+}
+
+.wizard-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    margin: 0 0 17px;
+}
+
+.wizard-progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    color: #74819D;
+    transition: color .25s ease;
+}
+
+.wizard-progress-step span {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid rgba(170, 183, 212, .3);
+    border-radius: 50%;
+    background: rgba(8, 13, 29, .5);
+    font-size: .75rem;
+    font-weight: 700;
+    transition: background .25s ease, border-color .25s ease, color .25s ease;
+}
+
+.wizard-progress-step small {
+    font-size: .65rem;
+    font-weight: 600;
+}
+
+.wizard-progress-step.is-active,
+.wizard-progress-step.is-complete {
+    color: var(--cyan);
+}
+
+.wizard-progress-step.is-active span,
+.wizard-progress-step.is-complete span {
+    border-color: var(--cyan);
+    background: rgba(53, 217, 255, .15);
+    color: var(--cyan);
+    box-shadow: 0 0 14px rgba(53, 217, 255, .12);
+}
+
+.wizard-progress-step.is-complete span {
+    background: var(--cyan);
+    color: #07111F;
+}
+
+.wizard-progress-line {
+    width: clamp(22px, 5%, 48px);
+    height: 1px;
+    margin-top: -17px;
+    background: rgba(170, 183, 212, .25);
+}
+
+.wizard-step {
+    width: 100%;
+    min-width: 0;
+    animation: wizard-enter .3s ease both;
+}
+
+.wizard-step[hidden] {
+    display: none !important;
+}
+
+@keyframes wizard-enter {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.wizard-step-title {
+    margin: 0 0 5px;
+    color: var(--text);
+    font: 600 1.05rem/1.25 'Space Grotesk', sans-serif;
+}
+
+.wizard-step-description {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: .78rem;
+    line-height: 1.5;
+}
+
+.wizard-fields-single {
+    grid-template-columns: 1fr;
+}
+
+.wizard-fields-single .register-field input {
+    margin-bottom: 13px;
+}
+
+.wizard-navigation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.wizard-navigation button {
+    min-height: 43px;
+    cursor: pointer;
+}
+
+.wizard-navigation button[hidden] {
+    display: none !important;
+}
+
+.wizard-next,
+.wizard-submit {
+    flex: 1;
+    margin-top: 0 !important;
+}
+
+.wizard-back {
+    min-width: 105px;
+    padding: 0 17px;
+    border: 1px solid rgba(170, 183, 212, .28);
+    border-radius: 11px;
+    background: rgba(170, 183, 212, .07);
+    color: var(--text);
+    font-weight: 600;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.wizard-back:hover {
+    border-color: rgba(53, 217, 255, .5);
+    background: rgba(53, 217, 255, .08);
+}
+
+.wizard-confirmation-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin: 5px auto 14px;
+    place-items: center;
+    border: 1px solid rgba(32, 227, 178, .4);
+    border-radius: 16px;
+    background: rgba(32, 227, 178, .1);
+    color: var(--mint);
+    font-size: 1.4rem;
+    font-weight: 800;
+    box-shadow: 0 0 25px rgba(32, 227, 178, .1);
+}
+
+.wizard-step[data-step="2"] .wizard-step-title,
+.wizard-step[data-step="2"] .wizard-step-description {
+    text-align: center;
+}
+
+.wizard-step[data-step="2"] .policy-consent {
+    margin: 17px 0 10px;
+}
+
+.wizard-step[data-step="2"] .policy-register-link {
+    margin: 0;
+}
+
+@media (max-width: 760px) {
+    .register-container form {
+        padding-top: 22px;
+    }
+
+    .wizard-progress {
+        margin-bottom: 14px;
+    }
+
+    .wizard-step-description {
+        margin-bottom: 11px;
+    }
+
+    .wizard-navigation {
+        margin-top: 9px;
+    }
+}
+
+@media (max-width: 420px) {
+    .wizard-progress {
+        gap: 6px;
+    }
+
+    .wizard-progress-step span {
+        width: 25px;
+        height: 25px;
+    }
+
+    .wizard-progress-step small {
+        font-size: .6rem;
+    }
+
+    .wizard-progress-line {
+        width: 20px;
+    }
+
+    .wizard-step-title {
+        font-size: 1rem;
+    }
+
+    .wizard-navigation button {
+        min-height: 40px;
+    }
+}
+
+
 @media (max-width: 760px) {
     .auth-shell { justify-content: flex-start; padding: 18px 14px 48px; }
     .auth-brand { margin-bottom: 12px; }

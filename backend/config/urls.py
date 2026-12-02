@@ -9,6 +9,7 @@ urlpatterns = [
     # FRONTEND
     path("", views.inicio, name="inicio"),
     path("login/", views.login_page, name="login"),
+    path("politica-tratamiento-datos/",views.politica_tratamiento_datos,name="politica_tratamiento_datos"),
     path("historial/", views.historial, name="historial"),
     path("historial-admin/", views.historial_admin, name="historial_admin"),
     path("equipos/", views.equipos, name="equipos"),

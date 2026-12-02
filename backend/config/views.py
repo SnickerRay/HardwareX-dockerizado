@@ -112,6 +112,14 @@ def login_page(request):
     return render(request, "login.html")
 
 
+def politica_tratamiento_datos(request):
+    """
+    Muestra la política de tratamiento de datos personales.
+    Es una página pública, no requiere autenticación.
+    """
+    return render(request, "politica_tratamiento_datos.html")
+
+
 @roles_requeridos(ROL_USUARIO)
 def historial(request):
     usuario_id = request.session.get("usuario_id")
