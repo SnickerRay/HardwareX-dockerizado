@@ -8,6 +8,7 @@ from apps.equipos.services import (
     listar_tipos_equipo,
     listar_ubicaciones,
 )
+from apps.piezas.models import Pieza
 
 from apps.usuarios.services import listar_tecnicos
 from apps.reportes.services import listar_reportes
@@ -180,9 +181,28 @@ def perfil_tecnico(request):
     return render(request, "perfil_tecnico.html")
 
 
+
 @roles_requeridos(ROL_ADMINISTRADOR, ROL_TECNICO)
 def piezas(request):
-    return render(request, "piezas.html")
+    from apps.piezas.services import (
+        listar_piezas,
+        listar_modelos_pieza,
+    )
+    from apps.piezas.models import Pieza
+
+    return render(
+        request,
+        "piezas.html",
+        {
+            "piezas": listar_piezas(),
+            "modelos_pieza": listar_modelos_pieza(),
+            "es_administrador": (
+                request.session.get("usuario_rol") == ROL_ADMINISTRADOR
+            ),
+            "estados_pieza": Pieza.ESTADOS,
+        },
+    )
+
 
 
 @roles_requeridos(ROL_USUARIO, ROL_ADMINISTRADOR)

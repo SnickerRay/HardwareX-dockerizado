@@ -1,86 +1,296 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardwarex - Piezas</title>
+    <title>HardwareX - Inventario de piezas</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/admin.css' %}">
 </head>
 <body>
     {% include "app_header.html" %}
+
     <div class="admin-page">
         <header class="admin-header">
             <div class="admin-logo">
-                <img src="{% static 'img/logo png.png' %}" alt="Logo Hardwarex" class="logo-image-small">
-                <span>Hardwarex</span>
+                <img src="{% static 'img/logo png.png' %}" alt="Logo HardwareX" class="logo-image-small">
+                <span>HardwareX</span>
             </div>
+
             <nav class="admin-top-menu">
-                <a href="{% url 'admin_home' %}">Dashboard</a>
-                <a href="{% url 'reportes_recientes' %}">Reportes recientes</a>
-                <a href="{% url 'tecnicos_admin' %}">Técnicos</a>
-                <a href="{% url 'historial_admin' %}">Historial</a>
-                <a href="{% url 'equipos_admin' %}">Equipos</a>
+                {% if es_administrador %}
+                    <a href="{% url 'admin_home' %}">Dashboard</a>
+                    <a href="{% url 'reportes_recientes' %}">Reportes recientes</a>
+                    <a href="{% url 'tecnicos_admin' %}">Técnicos</a>
+                    <a href="{% url 'historial_admin' %}">Historial</a>
+                    <a href="{% url 'equipos_admin' %}">Equipos</a>
+                {% endif %}
                 <a href="{% url 'piezas' %}" class="active">Piezas</a>
             </nav>
-        <div class="logout-area">
-            <form method="POST" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="btn admin-logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    Cerrar sesión
-                </button>
-            </form>
-        </div>
+
+            <div class="logout-area">
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn admin-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
         </header>
 
         <main class="admin-main">
             <section class="page-header admin-header-block">
                 <div>
-                    <p class="eyebrow">Administrador</p>
-                    <h1>Piezas</h1>
-                    <p>Control de repuestos y materiales disponibles.</p>
+                    <p class="eyebrow">
+                        {% if es_administrador %}Administrador{% else %}Técnico{% endif %}
+                    </p>
+                    <h1>Inventario de piezas</h1>
+                    <p>Consulta y control de repuestos y materiales.</p>
                 </div>
+
                 <div class="user-card">
-                    <div class="avatar">AD</div>
+                    <div class="avatar">
+                        {% if es_administrador %}AD{% else %}TC{% endif %}
+                    </div>
                     <div class="user-details">
-                        <span class="name">Admin</span>
-                        <span class="role">Control</span>
+                        <span class="name">
+                            {% if es_administrador %}Administrador{% else %}Técnico{% endif %}
+                        </span>
+                        <span class="role">HardwareX</span>
                     </div>
                 </div>
             </section>
 
+            {% if messages %}
+                <section class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
             <section class="wizard-card">
-                <div class="parts-list">
-                    <div class="parts-row header">
-                        <span>Nombre</span>
-                        <span>Cantidad</span>
+                <div class="inventory-heading">
+                    <div>
+                        <h2>Existencias registradas</h2>
+                        <p>Total de registros: {{ piezas|length }}</p>
                     </div>
-                    <div class="parts-row">
-                        <span>Memoria RAM DDR4</span>
-                        <span>12</span>
-                    </div>
-                    <div class="parts-row">
-                        <span>Disco SSD 512GB</span>
-                        <span>7</span>
-                    </div>
-                    <div class="parts-row">
-                        <span>Teclado Laptop</span>
-                        <span>5</span>
-                    </div>
-                    <!-- Conectar con BD: piezas en stock y cantidades -->
+
+                    {% if es_administrador %}
+                        <button
+                            type="button"
+                            class="btn primary"
+                            id="abrirModalAgregarPieza">
+                            <i class="fa-solid fa-plus"></i>
+                            Añadir pieza
+                        </button>
+                    {% endif %}
                 </div>
 
-                <div class="admin-bottom-actions">
-                    <button class="btn primary">Actualizar</button>
-                    <button class="btn secondary">Borrar</button>
-                    <button class="btn primary">Añadir</button>
+                <div class="inventory-table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Modelo</th>
+                                <th>Marca</th>
+                                <th>Tipo</th>
+                                <th>Número de serie</th>
+                                <th>Estado</th>
+                                <th>Fecha de registro</th>
+                                {% if es_administrador %}
+                                    <th>Acciones</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for pieza in piezas %}
+                                <tr>
+                                    <td>{{ pieza.id_pieza }}</td>
+                                    <td>{{ pieza.id_modelo_fk.nombre_modelo }}</td>
+                                    <td>{{ pieza.id_modelo_fk.id_marca_fk.nombre_marca }}</td>
+                                    <td>{{ pieza.id_modelo_fk.id_tipo_pieza_fk.nombre }}</td>
+                                    <td>{{ pieza.numero_serie|default:"Sin número" }}</td>
+                                    <td>
+                                        <span class="inventory-status status-{{ pieza.estado }}">
+                                            {{ pieza.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ pieza.fecha_registro|date:"d/m/Y" }}</td>
+
+                                    {% if es_administrador %}
+                                        <td class="inventory-actions">
+                                            {% if pieza.estado != "desechada" %}
+                                                <button
+                                                    type="button"
+                                                    class="btn secondary btn-editar-pieza"
+                                                    data-id="{{ pieza.id_pieza }}"
+                                                    data-modelo="{{ pieza.id_modelo_fk_id }}"
+                                                    data-serie="{{ pieza.numero_serie|default:'' }}"
+                                                    data-estado="{{ pieza.estado }}">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                    Editar
+                                                </button>
+
+                                                <form
+                                                    method="POST"
+                                                    action="{% url 'gestionar_pieza' %}"
+                                                    class="form-baja-pieza">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="accion" value="baja">
+                                                    <input type="hidden" name="id_pieza" value="{{ pieza.id_pieza }}">
+
+                                                    <button type="submit" class="btn secondary">
+                                                        <i class="fa-solid fa-box-archive"></i>
+                                                        Dar de baja
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span>Sin acciones</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="{% if es_administrador %}8{% else %}7{% endif %}">
+                                        No hay piezas registradas.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </main>
     </div>
+
+    {% if es_administrador %}
+        <!-- Modal para agregar pieza -->
+        <div id="modalAgregarPieza" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>Registrar pieza</h2>
+                    <button type="button" class="modal-close" data-cerrar-modal="modalAgregarPieza">
+                        &times;
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form method="POST" action="{% url 'gestionar_pieza' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="agregar">
+
+                        <div class="form-row">
+                            <label for="agregar_modelo">Modelo de pieza</label>
+                            <select id="agregar_modelo" name="id_modelo" required>
+                                <option value="">Selecciona un modelo</option>
+                                {% for modelo in modelos_pieza %}
+                                    <option value="{{ modelo.id_modelo }}">
+                                        {{ modelo.nombre_modelo }} -
+                                        {{ modelo.id_marca_fk.nombre_marca }} -
+                                        {{ modelo.id_tipo_pieza_fk.nombre }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="agregar_serie">Número de serie</label>
+                            <input
+                                type="text"
+                                id="agregar_serie"
+                                name="numero_serie"
+                                maxlength="100">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="agregar_estado">Estado</label>
+                            <select id="agregar_estado" name="estado" required>
+                                {% for valor, etiqueta in estados_pieza %}
+                                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn primary">Guardar pieza</button>
+                            <button type="button" class="btn secondary" data-cerrar-modal="modalAgregarPieza">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para actualizar pieza -->
+        <div id="modalActualizarPieza" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>Actualizar pieza</h2>
+                    <button type="button" class="modal-close" data-cerrar-modal="modalActualizarPieza">
+                        &times;
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form method="POST" action="{% url 'gestionar_pieza' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="actualizar">
+                        <input type="hidden" name="id_pieza" id="actualizar_id_pieza">
+
+                        <div class="form-row">
+                            <label for="actualizar_modelo">Modelo de pieza</label>
+                            <select id="actualizar_modelo" name="id_modelo" required>
+                                <option value="">Selecciona un modelo</option>
+                                {% for modelo in modelos_pieza %}
+                                    <option value="{{ modelo.id_modelo }}">
+                                        {{ modelo.nombre_modelo }} -
+                                        {{ modelo.id_marca_fk.nombre_marca }} -
+                                        {{ modelo.id_tipo_pieza_fk.nombre }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="actualizar_serie">Número de serie</label>
+                            <input
+                                type="text"
+                                id="actualizar_serie"
+                                name="numero_serie"
+                                maxlength="100">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="actualizar_estado">Estado</label>
+                            <select id="actualizar_estado" name="estado" required>
+                                {% for valor, etiqueta in estados_pieza %}
+                                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn primary">Guardar cambios</button>
+                            <button type="button" class="btn secondary" data-cerrar-modal="modalActualizarPieza">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 
     <script src="{% static 'js/admin.js' %}"></script>
 </body>

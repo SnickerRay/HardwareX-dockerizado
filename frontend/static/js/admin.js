@@ -91,4 +91,77 @@ document.addEventListener('DOMContentLoaded', function () {
             );
         });
     });
+
+
+    // ==========================================
+    // GESTIÓN DEL INVENTARIO DE PIEZAS
+    // ==========================================
+
+    const modalAgregarPieza = document.getElementById('modalAgregarPieza');
+    const modalActualizarPieza = document.getElementById('modalActualizarPieza');
+    const botonAgregarPieza = document.getElementById('abrirModalAgregarPieza');
+
+    // Abrir modal de registro
+    if (botonAgregarPieza && modalAgregarPieza) {
+        botonAgregarPieza.addEventListener('click', function () {
+            modalAgregarPieza.classList.remove('hidden');
+        });
+    }
+
+    // Abrir modal de actualización y cargar datos
+    document.querySelectorAll('.btn-editar-pieza').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            if (!modalActualizarPieza) return;
+
+            document.getElementById('actualizar_id_pieza').value =
+                this.dataset.id || '';
+
+            document.getElementById('actualizar_modelo').value =
+                this.dataset.modelo || '';
+
+            document.getElementById('actualizar_serie').value =
+                this.dataset.serie || '';
+
+            document.getElementById('actualizar_estado').value =
+                this.dataset.estado || 'stock';
+
+            modalActualizarPieza.classList.remove('hidden');
+        });
+    });
+
+    // Cerrar modales mediante botones
+    document.querySelectorAll('[data-cerrar-modal]').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            const modal = document.getElementById(this.dataset.cerrarModal);
+
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+
+    // Cerrar al hacer clic fuera del formulario
+    document.querySelectorAll('#modalAgregarPieza, #modalActualizarPieza')
+        .forEach(function (modal) {
+            modal.addEventListener('click', function (evento) {
+                if (evento.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+    // Confirmar baja lógica
+    document.querySelectorAll('.form-baja-pieza').forEach(function (formulario) {
+        formulario.addEventListener('submit', function (evento) {
+            const confirmar = window.confirm(
+                '¿Estás seguro de dar de baja esta pieza? ' +
+                'Se conservará su registro y se guardará el movimiento en el historial.'
+            );
+
+            if (!confirmar) {
+                evento.preventDefault();
+            }
+        });
+    });
+
 });
