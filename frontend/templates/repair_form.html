@@ -1,5 +1,5 @@
 {% load hardwarex_tags %}
-{% equipos_reporte_formulario as equipos_reporte %}
+{% equipos_tecnico_asignados as equipos_reporte %}
 {% if request.resolver_match.url_name == "reportes_tecnico" %}
     {% url "reportes_tecnico" as formulario_action %}
 {% else %}
@@ -29,16 +29,23 @@
                 <div class="form-group">
                     <label for="id_equipo">Equipo</label>
                     <select id="id_equipo" name="id_equipo" required>
-                        <option value="" disabled selected>Selecciona el equipo...</option>
-                        {% for equipo in equipos_reporte %}
-                        <option value="{{ equipo.id_equipo }}"
-                                data-tipo="{{ equipo.id_tipo_equipo_fk.nombre_tipo }}"
-                                data-codigo="{{ equipo.codigo }}"
-                                data-ubicacion="{% if equipo.id_ubicacion_fk %}{{ equipo.id_ubicacion_fk.sede }} - {{ equipo.id_ubicacion_fk.salon }}{% else %}Sin ubicación{% endif %}">
-                            {{ equipo.codigo }} - {{ equipo.id_tipo_equipo_fk.nombre_tipo }}
+                        <option value="" disabled selected>
+                            Selecciona el equipo...
                         </option>
+
+                        {% for equipo in equipos_reporte %}
+                            <option
+                                value="{{ equipo.id_equipo }}"
+                                data-tipo="{{ equipo.tipo_equipo }}"
+                                data-codigo="{{ equipo.codigo }}"
+                                data-ubicacion="{% if equipo.sede or equipo.salon %}{{ equipo.sede|default:'Sin sede' }} - {{ equipo.salon|default:'Sin salón' }}{% else %}Sin ubicación{% endif %}"
+                            >
+                                {{ equipo.codigo }} - {{ equipo.tipo_equipo }}
+                            </option>
                         {% empty %}
-                        <option disabled>No hay equipos registrados</option>
+                            <option value="" disabled>
+                                No tienes equipos asignados actualmente.
+                            </option>
                         {% endfor %}
                     </select>
                 </div>
