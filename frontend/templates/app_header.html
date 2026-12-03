@@ -224,6 +224,9 @@
         {% if request.session.usuario_rol == 1 %}
             <a href="{% url 'admin_home' %}" class="{% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">Dashboard</a>
             <a href="{% url 'reportes_recientes' %}" class="{% if request.resolver_match.url_name == 'reportes_recientes' %}active{% endif %}">Reportes</a>
+            <a href="{% url 'crear_cuenta_admin' %}" class="{% if request.resolver_match.url_name == 'crear_cuenta_admin' %}active{% endif %}">
+                Crear cuentas
+            </a>
             {% total_solicitudes_pendientes as solicitudes_pendientes %}
             <a href="{% url 'solicitudes' %}" class="{% if request.resolver_match.url_name == 'solicitudes' %}active{% endif %}">
                 Solicitudes
