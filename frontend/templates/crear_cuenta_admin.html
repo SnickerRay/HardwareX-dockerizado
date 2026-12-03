@@ -1,0 +1,193 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HardwareX | Crear cuentas</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+
+<body>
+    {% include "app_header.html" %}
+
+    <main class="admin-page">
+        <div class="admin-main">
+
+            <header class="admin-header-block">
+                <h1>Crear cuentas</h1>
+                <p>Registra nuevos usuarios, técnicos y administradores en HardwareX.</p>
+            </header>
+
+            <section class="wizard-card">
+
+                <div class="section-title">
+                    <h2>Información de la nueva cuenta</h2>
+                </div>
+
+                {% if error %}
+                    <div class="request-messages" role="alert">
+                        <p class="form-message error">{{ error }}</p>
+                    </div>
+                {% endif %}
+
+                {% if exito %}
+                    <div class="request-messages" role="status">
+                        <p class="form-message success">{{ exito }}</p>
+                    </div>
+                {% endif %}
+
+                <form
+                    method="POST"
+                    action="{% url 'crear_cuenta_admin' %}"
+                    class="inventory-form-grid"
+                >
+                    {% csrf_token %}
+
+                    <div class="inventory-form-field">
+                        <label for="nombres">Nombres</label>
+                        <input
+                            type="text"
+                            id="nombres"
+                            name="nombres"
+                            maxlength="100"
+                            placeholder="Nombres de la persona"
+                            value="{{ datos_formulario.nombres|default:'' }}"
+                            autocomplete="given-name"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="apellidos">Apellidos</label>
+                        <input
+                            type="text"
+                            id="apellidos"
+                            name="apellidos"
+                            maxlength="100"
+                            placeholder="Apellidos de la persona"
+                            value="{{ datos_formulario.apellidos|default:'' }}"
+                            autocomplete="family-name"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="numero_tel">Número de teléfono</label>
+                        <input
+                            type="tel"
+                            id="numero_tel"
+                            name="numero_tel"
+                            maxlength="20"
+                            placeholder="Ej. 3001234567"
+                            value="{{ datos_formulario.numero_tel|default:'' }}"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                        <input
+                            type="date"
+                            id="fecha_nacimiento"
+                            name="fecha_nacimiento"
+                            value="{{ datos_formulario.fecha_nacimiento|default:'' }}"
+                            autocomplete="bday"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="email">Correo electrónico</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            maxlength="100"
+                            placeholder="correo@ejemplo.com"
+                            value="{{ datos_formulario.email|default:'' }}"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="nombre_usuario">Nombre de usuario</label>
+                        <input
+                            type="text"
+                            id="nombre_usuario"
+                            name="nombre_usuario"
+                            minlength="3"
+                            maxlength="50"
+                            placeholder="Nombre para iniciar sesión"
+                            value="{{ datos_formulario.nombre_usuario|default:'' }}"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="clave">Contraseña</label>
+                        <input
+                            type="password"
+                            id="clave"
+                            name="clave"
+                            minlength="8"
+                            maxlength="128"
+                            placeholder="Mínimo 8 caracteres"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="inventory-form-field">
+                        <label for="id_rol_fk">Rol de la cuenta</label>
+                        <select
+                            id="id_rol_fk"
+                            name="id_rol_fk"
+                            required
+                        >
+                            <option value="">Selecciona un rol</option>
+
+                            <option
+                                value="2"
+                                {% if datos_formulario.id_rol_fk == "2" %}selected{% endif %}
+                            >
+                                Usuario
+                            </option>
+
+                            <option
+                                value="3"
+                                {% if datos_formulario.id_rol_fk == "3" %}selected{% endif %}
+                            >
+                                Técnico
+                            </option>
+
+                            <option
+                                value="1"
+                                {% if datos_formulario.id_rol_fk == "1" %}selected{% endif %}
+                            >
+                                Administrador
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="inventory-form-actions">
+                        <button
+                            type="submit"
+                            class="inventory-submit"
+                        >
+                            Crear cuenta
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

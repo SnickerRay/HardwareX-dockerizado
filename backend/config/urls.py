@@ -26,6 +26,7 @@ urlpatterns = [
     path("asignaciones/", views.asignaciones, name="asignaciones"),
     path("admin-home/", views.admin_home, name="admin_home"),
     path("crear-solicitud/", views.crear_solicitud, name="crear_solicitud"),
+    path("crear-cuenta/", views.crear_cuenta_admin, name="crear_cuenta_admin"),
 
     # APPS / BACKEND
     path("usuarios/", include("apps.usuarios.urls")),

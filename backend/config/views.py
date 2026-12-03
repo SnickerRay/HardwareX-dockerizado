@@ -1,3 +1,13 @@
+import re
+from datetime import date
+
+from django.contrib.auth.hashers import make_password
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
+
+from apps.usuarios.models import Usuario
+
 from functools import wraps
 
 from django.shortcuts import redirect, render
@@ -263,3 +273,180 @@ def admin_home(request):
 @roles_requeridos(ROL_USUARIO, ROL_ADMINISTRADOR)
 def crear_solicitud(request):
     return render(request, "crear_solicitud.html")
+
+@roles_requeridos(ROL_ADMINISTRADOR)
+def crear_cuenta_admin(request):
+    """
+    Permite al administrador crear cuentas con roles autorizados.
+    """
+
+    if request.method == "GET":
+        return render(request, "crear_cuenta_admin.html")
+
+    nombres = request.POST.get("nombres", "").strip()
+    apellidos = request.POST.get("apellidos", "").strip()
+    numero_tel = request.POST.get("numero_tel", "").strip()
+    nombre_usuario = request.POST.get("nombre_usuario", "").strip()
+    email = request.POST.get("email", "").strip()
+    fecha_nacimiento = request.POST.get("fecha_nacimiento", "").strip()
+    clave = request.POST.get("clave", "")
+    rol_seleccionado = request.POST.get("id_rol_fk", "").strip()
+
+    datos_formulario = {
+        "nombres": nombres,
+        "apellidos": apellidos,
+        "numero_tel": numero_tel,
+        "nombre_usuario": nombre_usuario,
+        "email": email,
+        "fecha_nacimiento": fecha_nacimiento,
+        "id_rol_fk": rol_seleccionado,
+    }
+
+    contexto = {
+        "datos_formulario": datos_formulario,
+        "error": None,
+    }
+
+    def responder_error(mensaje):
+        contexto["error"] = mensaje
+        return render(
+            request,
+            "crear_cuenta_admin.html",
+            contexto,
+            status=400,
+        )
+
+    # VALIDAR CAMPOS OBLIGATORIOS
+
+    if not all([
+        nombres,
+        apellidos,
+        numero_tel,
+        nombre_usuario,
+        email,
+        fecha_nacimiento,
+        clave,
+        rol_seleccionado,
+    ]):
+        return responder_error(
+            "Todos los campos son obligatorios."
+        )
+
+    # VALIDAR NOMBRES Y APELLIDOS
+
+    patron_nombres = r"[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'-]{2,100}"
+
+    if not re.fullmatch(patron_nombres, nombres):
+        return responder_error("Ingresa nombres válidos.")
+
+    if not re.fullmatch(patron_nombres, apellidos):
+        return responder_error("Ingresa apellidos válidos.")
+
+    # VALIDAR TELÉFONO
+
+    if not re.fullmatch(r"[+0-9()\s-]{7,20}", numero_tel):
+        return responder_error(
+            "Ingresa un número de teléfono válido."
+        )
+
+    # VALIDAR NOMBRE DE USUARIO
+
+    if (
+        len(nombre_usuario) < 3
+        or len(nombre_usuario) > 50
+        or not re.fullmatch(r"[A-Za-z0-9_.-]+", nombre_usuario)
+    ):
+        return responder_error(
+            "El nombre de usuario debe tener entre 3 y 50 caracteres "
+            "y utilizar únicamente letras, números, puntos, guiones "
+            "o guiones bajos."
+        )
+
+    # VALIDAR CORREO
+
+    try:
+        validate_email(email)
+    except ValidationError:
+        return responder_error(
+            "Ingresa un correo electrónico válido."
+        )
+
+    if len(email) > 100:
+        return responder_error(
+            "El correo no puede superar los 100 caracteres."
+        )
+
+    # VALIDAR FECHA DE NACIMIENTO
+
+    try:
+        fecha_validada = date.fromisoformat(fecha_nacimiento)
+    except ValueError:
+        return responder_error(
+            "Ingresa una fecha de nacimiento válida."
+        )
+
+    if fecha_validada > date.today():
+        return responder_error(
+            "La fecha de nacimiento no puede ser futura."
+        )
+
+    # VALIDAR CONTRASEÑA
+
+    if len(clave) < 8 or len(clave) > 128:
+        return responder_error(
+            "La contraseña debe tener entre 8 y 128 caracteres."
+        )
+
+    # VALIDAR ROL
+
+    try:
+        rol = int(rol_seleccionado)
+    except (TypeError, ValueError):
+        return responder_error("Selecciona un rol válido.")
+
+    if rol not in ROLES_VALIDOS:
+        return responder_error("El rol seleccionado no está permitido.")
+
+    # COMPROBAR DATOS DUPLICADOS
+
+    if Usuario.objects.filter(email=email).exists():
+        return responder_error(
+            "El correo electrónico ya está registrado."
+        )
+
+    if Usuario.objects.filter(nombre_usuario=nombre_usuario).exists():
+        return responder_error(
+            "El nombre de usuario ya está registrado."
+        )
+
+    # CREAR CUENTA
+
+    try:
+        with transaction.atomic():
+            Usuario.objects.create(
+                nombres=nombres,
+                apellidos=apellidos,
+                numero_tel=numero_tel,
+                nombre_usuario=nombre_usuario,
+                email=email,
+                fecha_nacimiento=fecha_validada,
+                clave=make_password(clave),
+                id_rol_fk=rol,
+            )
+
+    except IntegrityError:
+        return responder_error(
+            "No fue posible crear la cuenta. "
+            "Verifica que el correo y el usuario no estén registrados."
+        )
+
+    contexto = {
+        "exito": "La cuenta se creó correctamente.",
+        "datos_formulario": {},
+    }
+
+    return render(
+        request,
+        "crear_cuenta_admin.html",
+        contexto,
+    )
