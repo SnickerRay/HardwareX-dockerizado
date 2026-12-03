@@ -937,6 +937,246 @@
 }
 
 
+/* ==========================================
+   HISTORIAL ADMINISTRATIVO
+   ========================================== */
+
+.admin-assignment-history {
+    width: 100%;
+    overflow: hidden;
+}
+
+.assignment-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.assignment-history-heading h2 {
+    margin: 0 0 6px;
+    color: #102746;
+}
+
+.assignment-history-heading p {
+    margin: 0;
+    color: #64748b;
+}
+
+.history-total {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid #d6e5f5;
+    border-radius: 12px;
+    background: #f0f8ff;
+    color: #17436d;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.assignment-history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #d6e5f5;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.assignment-history-table {
+    width: 100%;
+    min-width: 1500px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.assignment-history-table th,
+.assignment-history-table td {
+    padding: 16px 12px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.assignment-history-table thead th {
+    background: #102746;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.assignment-history-table tbody td {
+    color: #263b56;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    border-bottom: 1px solid #d6e5f5;
+}
+
+.assignment-history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.assignment-history-table tbody tr:hover {
+    background: #f0f8ff;
+}
+
+/* Anchos de las ocho columnas */
+.assignment-history-table th:nth-child(1),
+.assignment-history-table td:nth-child(1) {
+    width: 7%;
+}
+
+.assignment-history-table th:nth-child(2),
+.assignment-history-table td:nth-child(2) {
+    width: 10%;
+}
+
+.assignment-history-table th:nth-child(3),
+.assignment-history-table td:nth-child(3) {
+    width: 16%;
+}
+
+.assignment-history-table th:nth-child(4),
+.assignment-history-table td:nth-child(4) {
+    width: 13%;
+}
+
+.assignment-history-table th:nth-child(5),
+.assignment-history-table td:nth-child(5) {
+    width: 22%;
+}
+
+.assignment-history-table th:nth-child(6),
+.assignment-history-table td:nth-child(6) {
+    width: 12%;
+}
+
+.assignment-history-table th:nth-child(7),
+.assignment-history-table td:nth-child(7) {
+    width: 9%;
+}
+
+.assignment-history-table th:nth-child(8),
+.assignment-history-table td:nth-child(8) {
+    width: 11%;
+}
+
+/* Información secundaria */
+.assignment-history-table td strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #102746;
+    font-weight: 700;
+}
+
+.history-secondary {
+    display: block;
+    margin-top: 4px;
+    color: #718096;
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+/* Descripción y fallas */
+.history-damage-cell > p {
+    margin: 5px 0 12px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.history-failure {
+    margin-top: 12px;
+    padding: 11px;
+    border: 1px solid #d6e5f5;
+    border-radius: 10px;
+    background: #f7fbff;
+}
+
+.history-failure p {
+    margin: 8px 0;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.history-failure-type {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e5effb;
+    color: #17436d;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+/* Prioridad */
+.history-priority {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #e5effb;
+    color: #17436d;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+/* Estado */
+.history-state {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #e8f5ed;
+    color: #23633e;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+/* Mensaje sin registros */
+.assignment-history-table .history-empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.history-empty i {
+    display: block;
+    margin-bottom: 12px;
+    color: #8ba6c2;
+    font-size: 2rem;
+}
+
+.history-empty strong,
+.history-empty span {
+    display: block;
+}
+
+.history-empty span {
+    margin-top: 7px;
+    color: #718096;
+    font-size: 0.84rem;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 768px) {
+    .assignment-history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .history-total {
+        white-space: normal;
+    }
+
+    .assignment-history-table {
+        min-width: 1500px;
+    }
+}
+
+
 /* Evita que las filas se compriman en pantallas pequeñas */
 @media (max-width: 1100px) {
     .inventory-table-container {
