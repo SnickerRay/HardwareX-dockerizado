@@ -11,6 +11,7 @@ from apps.solicitudes.services import (
     actividad_solicitudes_por_dia,
     contar_solicitudes_pendientes,
     listar_equipos_asignados_tecnico,
+    listar_historial_asignaciones,
     listar_mantenimientos_completados_tecnico,
     listar_solicitudes_pendientes,
     listar_solicitudes_urgentes,
@@ -132,14 +133,6 @@ def solicitudes_asignables():
     return listar_solicitudes_pendientes()
 
 
-@register.simple_tag
-def historial_asignaciones():
-    return (
-        Asignacion.objects
-        .select_related("id_solicitud_fk", "id_tecnico_fk")
-        .order_by("-fecha_asignacion", "-id_asignacion")
-    )
-
 
 @register.simple_tag(takes_context=True)
 def dashboard_tecnico(context):
@@ -187,11 +180,9 @@ def mantenimientos_tecnico(context):
 
 
 @register.simple_tag
-def equipos_reporte_formulario():
-    return listar_equipos().select_related(
-        "id_tipo_equipo_fk",
-        "id_ubicacion_fk",
-    )
+def historial_asignaciones():
+    return listar_historial_asignaciones()
+
 
 @register.simple_tag
 def total_solicitudes_pendientes():

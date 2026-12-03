@@ -8,6 +8,7 @@ from apps.equipos.services import (
     listar_tipos_equipo,
     listar_ubicaciones,
 )
+
 from apps.piezas.models import Pieza
 
 from apps.usuarios.services import listar_tecnicos
@@ -16,6 +17,7 @@ from apps.reportes.services import listar_reportes
 from apps.solicitudes.services import (
     listar_solicitudes,
     listar_historial_usuario,
+    listar_historial_asignaciones,
 )
 
 from apps.usuarios.roles import (
@@ -138,11 +140,6 @@ def historial(request):
     )
 
 
-@roles_requeridos(ROL_ADMINISTRADOR)
-def historial_admin(request):
-    return render(request, "historial_admin.html")
-
-
 def equipos(request):
     lista_equipos = listar_equipos_operativos()
 
@@ -241,6 +238,18 @@ def tecnicos_admin(request):
 def asignaciones(request):
     return render(request, "asignaciones.html")
 
+
+@roles_requeridos(ROL_ADMINISTRADOR)
+def historial_admin(request):
+    asignaciones = listar_historial_asignaciones()
+
+    return render(
+        request,
+        "historial_admin.html",
+        {
+            "asignaciones": asignaciones,
+        },
+    )
 
 @roles_requeridos(ROL_ADMINISTRADOR)
 def admin_home(request):

@@ -1,23 +1,28 @@
-{% load static %}
+
+{% load static hardwarex_tags %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardwarex - Historial Admin</title>
+    <title>HardwareX - Historial administrativo</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/admin.css' %}">
 </head>
 <body>
-    {% load hardwarex_tags %}
     {% include "app_header.html" %}
+
     <div class="admin-page">
         <header class="admin-header">
             <div class="admin-logo">
-                <img src="{% static 'img/logo png.png' %}" alt="Logo Hardwarex" class="logo-image-small">
-                <span>Hardwarex</span>
+                <img src="{% static 'img/logo png.png' %}"
+                     alt="Logo HardwareX"
+                     class="logo-image-small">
+                <span>HardwareX</span>
             </div>
+
             <nav class="admin-top-menu">
                 <a href="{% url 'admin_home' %}">Dashboard</a>
                 <a href="{% url 'reportes_recientes' %}">Reportes recientes</a>
@@ -26,6 +31,7 @@
                 <a href="{% url 'equipos_admin' %}">Equipos</a>
                 <a href="{% url 'piezas' %}">Piezas</a>
             </nav>
+
             <div class="logout-area">
                 <form method="POST" action="{% url 'logout' %}">
                     {% csrf_token %}
@@ -41,9 +47,13 @@
             <section class="page-header admin-header-block">
                 <div>
                     <p class="eyebrow">Administrador</p>
-                    <h1>Historial</h1>
-                    <p>Historial real de reportes y técnicos asignados.</p>
+                    <h1>Historial de asignaciones</h1>
+                    <p>
+                        Consulta las solicitudes asignadas, sus equipos,
+                        los daños reportados y los técnicos responsables.
+                    </p>
                 </div>
+
                 <div class="user-card">
                     <div class="avatar">AD</div>
                     <div class="user-details">
@@ -53,20 +63,143 @@
                 </div>
             </section>
 
-            <section class="wizard-card">
-                <div class="history-panel">
-                    <h2>Reportes asignados</h2>
-                    {% historial_asignaciones as asignaciones %}
-                    <div class="mini-list">
-                        {% for asignacion in asignaciones %}
-                            <div class="mini-row">
-                                <span>Reporte #{{ asignacion.id_solicitud_fk.id_solicitud }}</span>
-                                <span>{{ asignacion.id_tecnico_fk.nombres }} {{ asignacion.id_tecnico_fk.apellidos }}</span>
-                            </div>
-                        {% empty %}
-                            <p class="report-text">Todavía no hay reportes asignados.</p>
-                        {% endfor %}
+            <section class="wizard-card admin-assignment-history">
+                <div class="assignment-history-heading">
+                    <div>
+                        <h2>Asignaciones realizadas</h2>
+                        <p>Registros almacenados en la base de datos.</p>
                     </div>
+                    <span class="history-total">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        {{ asignaciones|length }} registro{{ asignaciones|length|pluralize:"s" }}
+                    </span>
+                </div>
+
+                <div class="assignment-history-table-wrapper">
+                    <table class="assignment-history-table">
+                        <thead>
+                            <tr>
+                                <th>Asignación</th>
+                                <th>Fecha</th>
+                                <th>Reporte y usuario</th>
+                                <th>Equipo</th>
+                                <th>Daño reportado</th>
+                                <th>Técnico</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for asignacion in asignaciones %}
+                                {% with solicitud=asignacion.id_solicitud_fk %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ asignacion.id_asignacion }}</strong>
+                                        <span class="history-secondary">
+                                            Reporte #{{ solicitud.id_solicitud }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ asignacion.fecha_asignacion|date:"d/m/Y" }}
+                                        </strong>
+                                        <span class="history-secondary">
+                                            {{ asignacion.fecha_asignacion|date:"h:i A" }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ solicitud.id_usuario_fk.nombres }}
+                                            {{ solicitud.id_usuario_fk.apellidos }}
+                                        </strong>
+                                        <span class="history-secondary">
+                                            Reportado: {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>{{ solicitud.id_equipo_fk.codigo }}</strong>
+                                        <span class="history-secondary">
+                                            {{ solicitud.id_equipo_fk.id_tipo_equipo_fk.nombre_tipo }}
+                                        </span>
+                                        {% if solicitud.id_equipo_fk.id_ubicacion_fk %}
+                                            <span class="history-secondary">
+                                                {{ solicitud.id_equipo_fk.id_ubicacion_fk.sede }}
+                                                · {{ solicitud.id_equipo_fk.id_ubicacion_fk.salon }}
+                                            </span>
+                                        {% else %}
+                                            <span class="history-secondary">
+                                                Ubicación no registrada
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="history-damage-cell">
+                                        <strong>Descripción del usuario</strong>
+                                        <p>{{ solicitud.descripcion|default:"Sin descripción registrada" }}</p>
+
+                                        {% for falla in solicitud.fallas.all %}
+                                            <div class="history-failure">
+                                                <span class="history-failure-type">
+                                                    {{ falla.tipo_falla|title }}
+                                                </span>
+                                                {% if falla.descripcion_tecnica %}
+                                                    <p>{{ falla.descripcion_tecnica }}</p>
+                                                {% endif %}
+                                                <span class="history-secondary">
+                                                    Detectada: {{ falla.fecha_deteccion|date:"d/m/Y H:i" }}
+                                                </span>
+                                            </div>
+                                        {% empty %}
+                                            <span class="history-secondary">
+                                                Sin diagnóstico técnico registrado.
+                                            </span>
+                                        {% endfor %}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ asignacion.id_tecnico_fk.nombres }}
+                                            {{ asignacion.id_tecnico_fk.apellidos }}
+                                        </strong>
+                                        <span class="history-secondary">
+                                            Técnico asignado
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="history-priority priority-{{ asignacion.prioridad_asignada|lower }}">
+                                            {{ asignacion.prioridad_asignada|title }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="history-state">
+                                            {{ asignacion.estado_asignacion|title }}
+                                        </span>
+                                        <span class="history-secondary">
+                                            Solicitud: {{ solicitud.estado|title }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endwith %}
+                            {% empty %}
+                                <tr>
+                                    <td colspan="8" class="history-empty">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                        <strong>No hay asignaciones registradas.</strong>
+                                        <span>
+                                            Cuando un administrador asigne una solicitud
+                                            a un técnico, aparecerá aquí.
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </main>

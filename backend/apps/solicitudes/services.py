@@ -2,11 +2,13 @@
 from django.db import connection, transaction
 from django.db.models import Count, Prefetch
 from django.utils import timezone
-from apps.equipos.models import Equipo
 
-from .models import Asignacion, Falla, Solicitud
+from apps.equipos.models import Equipo
 from apps.usuarios.models import Usuario
 from apps.usuarios.roles import ROL_TECNICO
+
+from .models import Asignacion, Falla, Solicitud
+
 
 ESTADOS_ASIGNACION_ACTIVOS = ("asignado", "en_curso")
 PRIORIDADES_URGENTES = ("alta", "urgente", "importante")
@@ -32,7 +34,10 @@ def listar_solicitudes_pendientes():
         .exclude(
             asignaciones__estado_asignacion__in=ESTADOS_ASIGNACION_ACTIVOS
         )
-        .select_related("id_usuario_fk", "id_equipo_fk__id_tipo_equipo_fk")
+        .select_related(
+            "id_usuario_fk",
+            "id_equipo_fk__id_tipo_equipo_fk",
+        )
         .prefetch_related("fallas")
         .order_by("-fecha_solicitud")
         .distinct()
@@ -46,7 +51,10 @@ def listar_solicitudes_urgentes(limite=5):
             prioridad_usuario__in=PRIORIDADES_URGENTES,
             estado__in=("pendiente", "en_proceso"),
         )
-        .select_related("id_usuario_fk", "id_equipo_fk")
+        .select_related(
+            "id_usuario_fk",
+            "id_equipo_fk",
+        )
         .order_by("-fecha_solicitud")[:limite]
     )
 
@@ -58,7 +66,9 @@ def contar_solicitudes_pendientes():
 def actividad_solicitudes_por_dia(fecha_inicio, fecha_fin):
     return (
         Solicitud.objects
-        .filter(fecha_solicitud__date__range=(fecha_inicio, fecha_fin))
+        .filter(
+            fecha_solicitud__date__range=(fecha_inicio, fecha_fin)
+        )
         .values("fecha_solicitud__date")
         .annotate(total=Count("id_solicitud"))
         .order_by("fecha_solicitud__date")
@@ -76,8 +86,10 @@ def aceptar_asignacion(id_asignacion, id_tecnico):
             estado_asignacion="asignado",
         )
     )
+
     asignacion.estado_asignacion = "en_curso"
     asignacion.save(update_fields=["estado_asignacion"])
+
     return asignacion
 
 
@@ -100,8 +112,13 @@ def _consultar_detalles_tecnico(
             JOIN mantenimiento AS mantenimiento
                 ON mantenimiento.id_asignacion_fk = a.id_asignacion
         """
-        filtro_completados = "AND mantenimiento.fecha_fin IS NOT NULL"
-        orden = "mantenimiento.fecha_fin DESC, mantenimiento.id_mantenimiento DESC"
+        filtro_completados = (
+            "AND mantenimiento.fecha_fin IS NOT NULL"
+        )
+        orden = (
+            "mantenimiento.fecha_fin DESC, "
+            "mantenimiento.id_mantenimiento DESC"
+        )
     else:
         join_mantenimiento = """
             LEFT JOIN LATERAL (
@@ -114,7 +131,9 @@ def _consultar_detalles_tecnico(
                     m.archivo_ruta
                 FROM mantenimiento AS m
                 WHERE m.id_asignacion_fk = a.id_asignacion
-                ORDER BY m.fecha_inicio DESC, m.id_mantenimiento DESC
+                ORDER BY
+                    m.fecha_inicio DESC,
+                    m.id_mantenimiento DESC
                 LIMIT 1
             ) AS mantenimiento ON TRUE
         """
@@ -158,15 +177,23 @@ def _consultar_detalles_tecnico(
     """
 
     with connection.cursor() as cursor:
-        cursor.execute(consulta, [id_tecnico, *filtros, *parametros])
-        nombres_columnas = [columna[0] for columna in cursor.description]
+        cursor.execute(
+            consulta,
+            [id_tecnico, *filtros, *parametros],
+        )
+        nombres_columnas = [
+            columna[0] for columna in cursor.description
+        ]
         resultados = [
             dict(zip(nombres_columnas, fila))
             for fila in cursor.fetchall()
         ]
 
     for resultado in resultados:
-        ruta_archivo = (resultado["archivo_ruta"] or "").lower()
+        ruta_archivo = (
+            resultado["archivo_ruta"] or ""
+        ).lower()
+
         resultado["archivo_es_imagen"] = ruta_archivo.endswith(
             (".png", ".jpg", ".jpeg", ".gif", ".webp")
         )
@@ -183,7 +210,10 @@ def listar_equipos_asignados_tecnico(id_tecnico, limite=None):
     )
 
 
-def listar_mantenimientos_completados_tecnico(id_tecnico, limite=None):
+def listar_mantenimientos_completados_tecnico(
+    id_tecnico,
+    limite=None,
+):
     resultados = _consultar_detalles_tecnico(
         id_tecnico,
         ("finalizado",),
@@ -191,6 +221,7 @@ def listar_mantenimientos_completados_tecnico(id_tecnico, limite=None):
         limite,
         solo_completados=True,
     )
+
     return resultados
 
 
@@ -202,18 +233,26 @@ def asignar_tecnico(id_solicitud, id_tecnico):
         .get(id_solicitud=id_solicitud)
     )
 
-    tecnico = Usuario.objects.get(id_usuario=id_tecnico)
+    tecnico = Usuario.objects.get(
+        id_usuario=id_tecnico
+    )
 
     if tecnico.id_rol_fk != ROL_TECNICO:
-        raise ValueError("El usuario seleccionado no tiene rol de técnico.")
+        raise ValueError(
+            "El usuario seleccionado no tiene rol de técnico."
+        )
 
     if solicitud.estado != "pendiente":
-        raise ValueError("La solicitud ya no está pendiente.")
+        raise ValueError(
+            "La solicitud ya no está pendiente."
+        )
 
     if solicitud.asignaciones.filter(
         estado_asignacion__in=ESTADOS_ASIGNACION_ACTIVOS
     ).exists():
-        raise ValueError("La solicitud ya tiene un técnico asignado.")
+        raise ValueError(
+            "La solicitud ya tiene un técnico asignado."
+        )
 
     Asignacion.objects.create(
         id_solicitud_fk=solicitud,
@@ -229,7 +268,6 @@ def asignar_tecnico(id_solicitud, id_tecnico):
     return solicitud
 
 
-
 @transaction.atomic
 def crear_solicitud(
     id_usuario,
@@ -239,6 +277,7 @@ def crear_solicitud(
     tipo_falla,
 ):
     prioridades_validas = ("baja", "media", "alta")
+
     tipos_falla_validos = (
         "software",
         "hardware",
@@ -252,16 +291,26 @@ def crear_solicitud(
     tipo_falla = tipo_falla.strip().lower()
 
     if not descripcion:
-        raise ValueError("La descripción del daño es obligatoria.")
+        raise ValueError(
+            "La descripción del daño es obligatoria."
+        )
 
     if prioridad not in prioridades_validas:
-        raise ValueError("La prioridad seleccionada no es válida.")
+        raise ValueError(
+            "La prioridad seleccionada no es válida."
+        )
 
     if tipo_falla not in tipos_falla_validos:
-        raise ValueError("El tipo de falla seleccionado no es válido.")
+        raise ValueError(
+            "El tipo de falla seleccionado no es válido."
+        )
 
-    usuario = Usuario.objects.get(id_usuario=id_usuario)
-    equipo = Equipo.objects.get(id_equipo=id_equipo)
+    usuario = Usuario.objects.get(
+        id_usuario=id_usuario
+    )
+    equipo = Equipo.objects.get(
+        id_equipo=id_equipo
+    )
 
     solicitud = Solicitud.objects.create(
         id_usuario_fk=usuario,
@@ -277,7 +326,9 @@ def crear_solicitud(
         tipo_falla=tipo_falla,
         fecha_deteccion=timezone.now(),
     )
+
     return solicitud
+
 
 def listar_historial_usuario(id_usuario):
     """
@@ -296,7 +347,10 @@ def listar_historial_usuario(id_usuario):
                 "fallas",
                 queryset=(
                     Falla.objects
-                    .order_by("-fecha_deteccion", "-id_falla")
+                    .order_by(
+                        "-fecha_deteccion",
+                        "-id_falla",
+                    )
                 ),
                 to_attr="fallas_historial",
             ),
@@ -305,12 +359,18 @@ def listar_historial_usuario(id_usuario):
                 queryset=(
                     Asignacion.objects
                     .select_related("id_tecnico_fk")
-                    .order_by("-fecha_asignacion", "-id_asignacion")
+                    .order_by(
+                        "-fecha_asignacion",
+                        "-id_asignacion",
+                    )
                 ),
                 to_attr="asignaciones_historial",
             ),
         )
-        .order_by("-fecha_solicitud", "-id_solicitud")
+        .order_by(
+            "-fecha_solicitud",
+            "-id_solicitud",
+        )
     )
 
     estados = {
@@ -330,7 +390,9 @@ def listar_historial_usuario(id_usuario):
         asignaciones = solicitud.asignaciones_historial
 
         ultima_falla = fallas[0] if fallas else None
-        ultima_asignacion = asignaciones[0] if asignaciones else None
+        ultima_asignacion = (
+            asignaciones[0] if asignaciones else None
+        )
 
         tecnico = (
             ultima_asignacion.id_tecnico_fk
@@ -340,7 +402,10 @@ def listar_historial_usuario(id_usuario):
 
         estado_label, estado_clase = estados.get(
             solicitud.estado,
-            (solicitud.estado.replace("_", " ").capitalize(), "badge-pendiente"),
+            (
+                solicitud.estado.replace("_", " ").capitalize(),
+                "badge-pendiente",
+            ),
         )
 
         registros.append({
@@ -364,3 +429,28 @@ def listar_historial_usuario(id_usuario):
         })
 
     return registros
+
+
+def listar_historial_asignaciones():
+    """
+    Lista las asignaciones con información de solicitud,
+    equipo, ubicación, usuario, técnico y fallas registradas.
+    """
+    return (
+        Asignacion.objects
+        .select_related(
+            "id_solicitud_fk",
+            "id_solicitud_fk__id_equipo_fk",
+            "id_solicitud_fk__id_equipo_fk__id_tipo_equipo_fk",
+            "id_solicitud_fk__id_equipo_fk__id_ubicacion_fk",
+            "id_solicitud_fk__id_usuario_fk",
+            "id_tecnico_fk",
+        )
+        .prefetch_related(
+            "id_solicitud_fk__fallas",
+        )
+        .order_by(
+            "-fecha_asignacion",
+            "-id_asignacion",
+        )
+    )

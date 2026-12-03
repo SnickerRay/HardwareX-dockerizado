@@ -110,10 +110,25 @@ class TestAdminTechniciansFrontend(SimpleTestCase):
         self.assertIn("Asignar solicitud", self.technicians_html)
 
     def test_historial_muestra_asignaciones_reales(self):
-        self.assertIn("{% historial_asignaciones as asignaciones %}", self.history_html)
-        self.assertIn("asignacion.id_solicitud_fk.id_solicitud", self.history_html)
+        self.assertIn(
+            "{% for asignacion in asignaciones %}",
+            self.history_html,
+        )
+        self.assertIn(
+            "{% with solicitud=asignacion.id_solicitud_fk %}",
+            self.history_html,
+        )
+        self.assertIn("solicitud.id_solicitud", self.history_html)
+        self.assertIn("asignacion.id_asignacion", self.history_html)
+        self.assertIn("asignacion.fecha_asignacion", self.history_html)
+        self.assertIn("solicitud.id_usuario_fk.nombres", self.history_html)
+        self.assertIn("solicitud.id_equipo_fk.codigo", self.history_html)
         self.assertIn("asignacion.id_tecnico_fk.nombres", self.history_html)
+        self.assertIn("asignacion.prioridad_asignada", self.history_html)
+        self.assertIn("asignacion.estado_asignacion", self.history_html)
+        self.assertIn("solicitud.fallas.all", self.history_html)
 
+        
     @patch("apps.solicitudes.views.messages.success")
     @patch("apps.solicitudes.views.asignar_tecnico")
     def test_asignacion_desde_tecnicos_regresa_al_panel(
