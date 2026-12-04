@@ -275,6 +275,7 @@ def crear_solicitud(
     descripcion,
     prioridad,
     tipo_falla,
+    archivo_ruta=None,
 ):
     prioridades_validas = ("baja", "media", "alta")
 
@@ -308,6 +309,7 @@ def crear_solicitud(
     usuario = Usuario.objects.get(
         id_usuario=id_usuario
     )
+
     equipo = Equipo.objects.get(
         id_equipo=id_equipo
     )
@@ -325,6 +327,7 @@ def crear_solicitud(
         id_solicitud_fk=solicitud,
         tipo_falla=tipo_falla,
         fecha_deteccion=timezone.now(),
+        archivo_ruta=archivo_ruta,
     )
 
     return solicitud

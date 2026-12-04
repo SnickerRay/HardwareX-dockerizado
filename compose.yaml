@@ -1,46 +1,24 @@
 
 services:
-  db:
-    image: postgres:18-alpine
-    container_name: hardwarex-db
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/migrations_seed.sql:/docker-entrypoint-initdb.d/02-migrations.sql:ro
-      - ./database/03-seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
-      - ./database/04-consentimiento-tratamiento.sql:/docker-entrypoint-initdb.d/04-consentimiento-tratamiento.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
   web:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: hardwarex-web
+    container_name: hardwarex-limpio-web
     restart: unless-stopped
     env_file:
       - .env
     environment:
-      DB_HOST: db
+      DB_HOST: hardwarex-db
       DB_PORT: 5432
     ports:
-      - "8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
+      - "8003:8000"
+    volumes:
+      - ./media:/app/media
+    networks:
+      - hardwarex-anterior
 
-volumes:
-  pgdata:
+networks:
+  hardwarex-anterior:
+    external: true
+    name: hardwarex-dockerizado_default

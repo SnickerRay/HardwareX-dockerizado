@@ -1,13 +1,17 @@
 
+from pathlib import Path
+from uuid import uuid4
+
 from django.contrib import messages
+from django.core.files.storage import default_storage
 from django.shortcuts import redirect
 from django.views import View
 
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from apps.equipos.models import Equipo
 
+from apps.equipos.models import Equipo
 from apps.usuarios.models import Usuario
 from apps.usuarios.permissions import EsUsuarioAutenticado
 from apps.usuarios.roles import (
@@ -23,6 +27,7 @@ from .services import (
     asignar_tecnico,
     crear_solicitud,
 )
+
 
 class CrearSolicitudFormView(View):
 
@@ -54,6 +59,53 @@ class CrearSolicitudFormView(View):
         prioridad = request.POST.get("prioridad", "").strip().lower()
         tipo_falla = request.POST.get("tipo_falla", "").strip().lower()
 
+        # ==========================================
+        # RECEPCIÓN Y VALIDACIÓN DE FOTOGRAFÍA
+        # ==========================================
+
+        imagen = request.FILES.get("imagen")
+        archivo_ruta = None
+
+        if imagen:
+            extensiones_validas = {
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".webp",
+            }
+
+            extension = Path(imagen.name).suffix.lower()
+
+            if (
+                extension not in extensiones_validas
+                or not (imagen.content_type or "").startswith("image/")
+            ):
+                messages.error(
+                    request,
+                    "Selecciona una imagen JPG, JPEG, PNG o WEBP válida."
+                )
+                return redirect("inicio")
+
+            if imagen.size > 5 * 1024 * 1024:
+                messages.error(
+                    request,
+                    "La imagen no puede superar los 5 MB."
+                )
+                return redirect("inicio")
+
+            nombre_archivo = (
+                f"fallas/{uuid4().hex}{extension}"
+            )
+
+            archivo_ruta = default_storage.save(
+                nombre_archivo,
+                imagen,
+            )
+
+        # ==========================================
+        # CREACIÓN DE SOLICITUD
+        # ==========================================
+
         try:
             solicitud = crear_solicitud(
                 id_usuario=id_usuario,
@@ -61,10 +113,15 @@ class CrearSolicitudFormView(View):
                 descripcion=descripcion,
                 prioridad=prioridad,
                 tipo_falla=tipo_falla,
+                archivo_ruta=archivo_ruta,
             )
 
         except Usuario.DoesNotExist:
+            if archivo_ruta:
+                default_storage.delete(archivo_ruta)
+
             request.session.flush()
+
             messages.error(
                 request,
                 "Tu sesión no corresponde a un usuario disponible."
@@ -72,6 +129,9 @@ class CrearSolicitudFormView(View):
             return redirect("login")
 
         except Equipo.DoesNotExist:
+            if archivo_ruta:
+                default_storage.delete(archivo_ruta)
+
             messages.error(
                 request,
                 "El equipo seleccionado ya no existe."
@@ -79,6 +139,9 @@ class CrearSolicitudFormView(View):
             return redirect("inicio")
 
         except ValueError as error:
+            if archivo_ruta:
+                default_storage.delete(archivo_ruta)
+
             messages.error(request, str(error))
             return redirect("inicio")
 
@@ -88,6 +151,7 @@ class CrearSolicitudFormView(View):
         )
 
         return redirect("inicio")
+
 
 class AceptarAsignacionFormView(View):
 
@@ -282,4 +346,3 @@ class SolicitudDetailView(APIView):
         return Response(
             SolicitudSerializer(solicitud).data
         )
-

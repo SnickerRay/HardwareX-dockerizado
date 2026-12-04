@@ -1,3 +1,4 @@
+
 from django.db import models
 
 from apps.equipos.models import Equipo
@@ -31,7 +32,6 @@ class Solicitud(models.Model):
         return f"Solicitud #{self.id_solicitud}"
 
 
-
 class Falla(models.Model):
     id_falla = models.AutoField(primary_key=True)
     id_solicitud_fk = models.ForeignKey(
@@ -46,6 +46,11 @@ class Falla(models.Model):
         blank=True,
     )
     fecha_deteccion = models.DateTimeField()
+    archivo_ruta = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         managed = False
@@ -53,7 +58,6 @@ class Falla(models.Model):
 
     def __str__(self):
         return f"Falla #{self.id_falla} - {self.tipo_falla}"
-
 
 
 class Asignacion(models.Model):

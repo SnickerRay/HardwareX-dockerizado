@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import os
 
@@ -41,8 +42,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    
-    'rest_framework',
+    "rest_framework",
 
     # HardwareX
     "apps.usuarios",
@@ -132,8 +132,16 @@ STATICFILES_DIRS = [
     BASE_DIR.parent / "frontend" / "static",
 ]
 
-
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+
+# ==========================================
+# CONFIGURACIÓN DE ARCHIVOS MULTIMEDIA
+# ==========================================
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 # ==========================================
 # CONFIGURACIÓN DE CORREO ELECTRÓNICO
